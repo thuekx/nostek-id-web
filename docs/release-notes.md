@@ -6,6 +6,10 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+Nothing yet.
+
+## Released 2026-11-29 (release PR #60)
+
 ### WEB-46 production lanes (no change on the live site itself)
 
 - Site setup can target nostek.id (from branch `production`, environment `production`, own Application Password).
@@ -21,8 +25,10 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 - Arrows: where the page has room beside the row (wide screens) they sit outside the cards at the middle of the card height; on narrower screens and phones they sit level with the middle of the card image, so they never cover a badge or title. `motion.js` sets `--nk-arrow-top`; without JS the CSS keeps the middle of the cards.
 
 After the production deploy (nostek.id), on any article at 1920 px, 1366 px and a phone, light and dark:
-- [ ] Scroll the "Baca Juga" row to the end: every fully shown card has its left border and full title.
-- [ ] Arrows are not over a title or badge.
+- [x] Scroll the "Baca Juga" row to the end: every fully shown card has its left border and full title.
+- [x] Arrows are not over a title or badge.
+
+[VERIFIED 2026-11-29 22:3x WIB, nostek.id serves theme 0.12.4] Playwright on `/memilih-nas-rumah-kantor-kecil/` at 1920 px, 1366 px and Pixel 7, light + dark, row at start and at end: cut cards in view 0 on desktop (phone keeps its 82 % card peek); arrows outside the row at 49 % on 1920 px, level with the image middle on 1366 px and phone.
 
 ## Done on nostek.id 2026-11-27 (settings only, no code release)
 
