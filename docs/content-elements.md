@@ -19,10 +19,17 @@ A **page** gets one of two layouts. Articles (posts) always have side panels; th
 How the theme chooses (`nostek_page_layout_hierarchy()` in the theme's `functions.php`):
 
 1. A template set on the page always wins: `"template": "page-rails"` = side panels, `"template": "page-landing"` = landing.
-2. Without a template, the page becomes **landing** as soon as **one top-level block** is a `nostek/slider` or has `"align":"full"`. Examples: a Group with `is-style-torn` (the torn paper band is always `align: full`), a full-width Cover or image, a full-width Gallery.
-3. Everything else gives **side panels**: headings, paragraphs, lists (check, steps), card frames, info boxes, accordions, tabs, galleries without `align`, wide (`"align":"wide"`) blocks, and full-width blocks nested inside another block.
+2. Without a template, a top-level block with the class `nk-page-rails` (for example on the first heading) = side panels, whatever else is on the page.
+3. Without a template, the page becomes **landing** as soon as **one top-level block** is a `nostek/slider` or has `"align":"full"`, **except the torn paper band** (`is-style-torn`): the torn band never makes a page landing (since theme 0.13.3). Examples that do make it landing: a slider, a full-width Cover or image, a full-width Gallery.
+4. Everything else gives **side panels**: headings, paragraphs, lists (check, steps), card frames, info boxes, accordions, tabs, torn paper bands, galleries without `align`, wide (`"align":"wide"`) blocks, and full-width blocks nested inside another block.
 
-**Rule for agents:** a service, help or info page always sends `"template": "page-rails"` with `POST /wp/v2/pages` (or `POST /wp/v2/pages/<id>`). Then every element, the torn paper band included, may be used and the side panels stay: inside a side-panel page the torn band sits in the content column. Send `"template": "page-landing"` only when a page is asked for as a landing page. Send `"template": ""` to go back to the automatic choice.
+**Rule for agents:** service, help and info pages need nothing extra: write the content (the torn paper band included) and the side panels stay; the torn band then sits in the content column. Only when such a page also needs a full-width Cover, image or Gallery, add `"className":"nk-page-rails"` to its first heading (block comment and `class`), or send `"template": "page-rails"` if the tool has a template field. A landing page (full-width sections like Services, Market, About) starts with a `nostek/slider`. The home page has its own template and is never affected.
+
+```html
+<!-- wp:heading {"className":"nk-page-rails"} -->
+<h2 class="wp-block-heading nk-page-rails">Yang kami kerjakan</h2>
+<!-- /wp:heading -->
+```
 
 In the editor: page settings (right panel) → **Template** → "Page with side panels (always)" or "Landing page (full-width sections)".
 
@@ -173,7 +180,7 @@ https://www.youtube.com/watch?v=VIDEO_ID
 
 ## Section with torn paper edges (core Group + style)
 
-Full-width band, torn edge top and bottom. On a page without a template it switches the page to landing (no side panels); on a page with `"template": "page-rails"` it stays in the content column (see [Page layout](#page-layout-side-panels-or-landing-pages-only)). Without a background colour it is dark ink with cream text; pick another colour in the editor if needed.
+Full-width band, torn edge top and bottom. On a side-panel page it sits in the content column; on a landing page (with a slider) it runs edge to edge. It never switches a page to landing by itself (see [Page layout](#page-layout-side-panels-or-landing-pages-only)). Without a background colour it is dark ink with cream text; pick another colour in the editor if needed.
 
 ```html
 <!-- wp:group {"align":"full","className":"is-style-torn","layout":{"type":"constrained"}} -->
