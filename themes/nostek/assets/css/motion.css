@@ -308,6 +308,7 @@ main > .wp-block-template-part:first-child,
 .is-style-carousel .nk-slider__track > *,
 .is-style-carousel:not(.nk-slider--on) > * {
 	flex: 0 0 calc((100% - 2 * var(--wp--preset--spacing--40, 1.5rem)) / 3);
+	box-sizing: border-box;
 	min-width: 15rem;
 	margin: 0 !important;
 	scroll-snap-align: start;
@@ -350,14 +351,20 @@ main > .wp-block-template-part:first-child,
 .nk-slider__arrow--next {
 	right: 1rem;
 }
+/*
+ * Carousel arrows: where the page has room beside the row they sit fully
+ * outside it, at the middle of the cards. On narrower screens they overlap
+ * the card edge, and motion.js sets --nk-arrow-top to the middle of the card
+ * image so they never cover a title.
+ */
 .is-style-carousel .nk-slider__arrow {
-	top: 28%;
+	top: var(--nk-arrow-top, calc(50% - 0.25rem));
 }
 .is-style-carousel .nk-slider__arrow--prev {
-	left: -0.75rem;
+	left: calc(-1 * clamp(0.75rem, (100vw - 100%) / 2 - 3.5rem, 4rem));
 }
 .is-style-carousel .nk-slider__arrow--next {
-	right: -0.75rem;
+	right: calc(-1 * clamp(0.75rem, (100vw - 100%) / 2 - 3.5rem, 4rem));
 }
 
 .nk-slider__dots {

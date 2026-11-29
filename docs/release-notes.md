@@ -15,6 +15,15 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 - Deploy of `production` runs in environment `production-release` without a reviewer; the merge of the release PR is the approval. Site setup on nostek.id keeps its Approve.
 
+### WEB-50 "Baca Juga" carousel: no cut-off card, arrows lower (theme 0.12.4)
+
+- Cards of every carousel (`is-style-carousel`) are sized with their border and padding (`box-sizing: border-box`), so three cards fit the row exactly. Before, each card was about 29 px wider than a third, so at the end of the row (or after a swipe) the first visible card was cut on the left and its title could not be read.
+- Arrows: where the page has room beside the row (wide screens) they sit outside the cards at the middle of the card height; on narrower screens and phones they sit level with the middle of the card image, so they never cover a badge or title. `motion.js` sets `--nk-arrow-top`; without JS the CSS keeps the middle of the cards.
+
+After the production deploy (nostek.id), on any article at 1920 px, 1366 px and a phone, light and dark:
+- [ ] Scroll the "Baca Juga" row to the end: every fully shown card has its left border and full title.
+- [ ] Arrows are not over a title or badge.
+
 ## Done on nostek.id 2026-11-27 (settings only, no code release)
 
 ### WEB-M3 images of nostek.id on the media server, folder `nostek/`
