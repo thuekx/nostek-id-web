@@ -6,6 +6,19 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+### WEB-52 polaroid gallery photos no longer empty, washi tape on gallery cards (theme 0.13.1)
+
+- Gallery style Polaroid: photos showed as an empty card with only the caption (seen on the "Strip photobooth" gallery). Core gives a gallery caption `flex: 1 1 100%` and a cropped photo `flex: 1 0 0%`; with the caption under the photo the caption took the whole card and the photo shrank to about 6 px. The photo now keeps its height, the caption only takes its text height. Markup of the agents was correct and needs no change.
+- Every polaroid gallery card now has washi tape on two corners, like the single polaroid (core's blur strip under overlaid captions is switched off for this style).
+- Phones: the tape of a single polaroid stays inside the screen (no 4 px sideways scroll).
+
+After the production deploy (nostek.id), on the page with the "Strip photobooth" gallery, desktop and phone:
+- [ ] Every gallery card shows its photo, caption below it, tape on two corners.
+- [ ] Click a photo: it opens large, arrows go to the next photo.
+- [ ] No sideways scroll on a phone.
+
+## Released 2026-11-29 (release PR #62)
+
 ### WEB-51 photos and galleries enlarge on click (theme 0.13.0)
 
 - Every Image block without a link now enlarges on click (WordPress core lightbox, switched on for the whole site in `theme.json`); in a Gallery the enlarged view has left/right arrows and swipe. Existing articles and pages get it without editing them. Icons (`is-style-icon`) and the brand hero art stay still; editors can switch it off per image (link button → **Expand on click**).
@@ -18,7 +31,7 @@ After the production deploy (nostek.id), on an article or page with a photo, lig
 - [ ] Click a gallery photo: it opens large, arrows go to the next photo.
 - [ ] Icons in info boxes and the home brand hero do not react to a click.
 
-Checks on staging after the merge to `main`: the same three.
+[VERIFIED 2026-11-29 23:5x WIB] nostek.id serves theme 0.13.0 (production Deploy success) with the new lightbox CSS. The three click checks wait for the first article or page with an Image or Gallery block (none on staging or nostek.id yet); writing agents told via maint log 20261129-01-w.
 
 ## Released 2026-11-29 (release PR #60)
 
