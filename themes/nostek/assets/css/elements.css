@@ -317,6 +317,69 @@
 	transform: rotate(35deg);
 }
 
+/* The tape sits over the photo corners: let clicks reach the photo. */
+.wp-block-image.is-style-polaroid::before,
+.wp-block-image.is-style-polaroid::after {
+	pointer-events: none;
+}
+
+/* ---------- Gallery "Polaroid" (core Gallery + style) ---------- */
+.wp-block-gallery.is-style-polaroid {
+	gap: 1.5rem;
+	padding: 0.75rem 0.25rem;
+}
+.wp-block-gallery.is-style-polaroid figure.wp-block-image {
+	padding: 10px 10px 0;
+	background: var(--nk-fringe);
+	border: 1px solid #cfc8bb;
+	box-shadow: 0 2px 0 var(--nk-ink), 3px 6px 0 rgba(0, 0, 0, 0.12);
+	transform: rotate(-1.5deg);
+}
+.wp-block-gallery.is-style-polaroid figure.wp-block-image:nth-child(even) {
+	transform: rotate(1.25deg);
+}
+.wp-block-gallery.is-style-polaroid figure.wp-block-image img {
+	filter: sepia(0.3);
+}
+.wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image figcaption {
+	position: static;
+	max-height: none;
+	margin: 0;
+	padding: 0.45rem 0 0.6rem;
+	overflow: visible;
+	background: none;
+	color: var(--nk-teal-d);
+	font-family: var(--wp--preset--font-family--script, cursive);
+	font-size: 1.15rem;
+	text-align: center;
+	text-transform: none;
+	letter-spacing: 0;
+	text-shadow: none;
+}
+.wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image figcaption::before {
+	display: none;
+}
+
+/* ---------- Enlarge on click (core lightbox, WEB-51) ---------- */
+.wp-lightbox-container img {
+	cursor: zoom-in;
+}
+/* The enlarged copy reuses the figure classes: show the plain photo, no frame. */
+.wp-lightbox-overlay .wp-block-image.is-style-polaroid {
+	padding: 0;
+	background: none;
+	border: 0;
+	box-shadow: none;
+	transform: none;
+}
+.wp-lightbox-overlay .wp-block-image.is-style-polaroid::before,
+.wp-lightbox-overlay .wp-block-image.is-style-polaroid::after {
+	display: none;
+}
+.wp-lightbox-overlay .wp-block-image.is-style-polaroid img {
+	filter: none;
+}
+
 /* ---------- Video "TV jadul" (Embed / Video) ---------- */
 :is(.wp-block-embed, .wp-block-video).is-style-tv {
 	position: relative;

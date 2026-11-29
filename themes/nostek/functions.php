@@ -120,6 +120,9 @@ function nostek_register_block_styles() {
 			'polaroid' => __( 'Polaroid', 'nostek' ),
 			'icon'     => __( 'Ikon bulat', 'nostek' ),
 		),
+		'core/gallery'   => array(
+			'polaroid' => __( 'Polaroid', 'nostek' ),
+		),
 		'core/list'      => array(
 			'check' => __( 'Centang', 'nostek' ),
 			'arrow' => __( 'Panah', 'nostek' ),
@@ -272,4 +275,27 @@ function nostek_page_is_landing( $content ) {
 		}
 	}
 	return false;
+}
+
+/*
+ * Enlarge on click (WEB-51): theme.json turns the core lightbox on for every
+ * image that has no link. Icons and the brand hero art are decoration, so they
+ * stay still unless the editor switched "Expand on click" on for that image.
+ */
+add_filter( 'render_block_data', 'nostek_lightbox_skip_decoration' );
+/**
+ * Switch the lightbox off for decorative images.
+ *
+ * @param array $block Parsed block.
+ * @return array
+ */
+function nostek_lightbox_skip_decoration( $block ) {
+	if ( 'core/image' !== ( $block['blockName'] ?? '' ) || isset( $block['attrs']['lightbox'] ) ) {
+		return $block;
+	}
+	$classes = ' ' . ( $block['attrs']['className'] ?? '' ) . ' ';
+	if ( str_contains( $classes, ' is-style-icon ' ) || str_contains( $classes, ' nk-brand-hero__art ' ) ) {
+		$block['attrs']['lightbox'] = array( 'enabled' => false );
+	}
+	return $block;
 }

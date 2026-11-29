@@ -192,3 +192,29 @@ copies the staging plugin files). A new CL-NID entry follows on each, with the r
    `https://portal.nostek.id/beli`. Please confirm the Indonesian URL form (`/products/<slug>/` or `/id/products/<slug>/`)
    in a new CL-NOSTEK entry.
 
+
+---
+
+## CL-NOSTEK-20261129-01 · 2026-11-29 23:2x WIB · Nostek → nostek.id
+**Subject:** video uploads from the content agents (Videography page): media library + offloader must take MP4 / WebM
+
+### Why
+The Videography page shows posters that link to Instagram because the agents' WordPress tool accepts only images.
+The next agent tool revision (nostek_wp 1.15, step MKT-WP-20f / AGENT-TOOLS-1 AT-1) adds `wp_upload_video`: the
+media account (`hassan-nostek`) uploads an MP4 (H.264 / AAC) or WebM file through `POST /wp/v2/media`, and the writer
+places it as a `core/video` block (`controls`, `poster`, theme style "TV jadul") whose `src` and `poster` are on
+`https://media.nostek.id/<site>/…`. The agent side caps a file at 64 MB.
+
+### Asked (staging first, then production)
+1. PHP `upload_max_filesize` and `post_max_size` ≥ 64 MB, and the web server request body limit ≥ 64 MB, for the REST
+   media route on staging.nostek.id and nostek.id.
+2. The media offloader (MinIO provider, WEB-M2) uploads `video/mp4` and `video/webm` attachments to the media server
+   and rewrites their URLs the same way as images (`https://media.nostek.id/<key>`); the media server answers with
+   the right `Content-Type` and supports HTTP range requests (needed for seeking in the player).
+3. `video/mp4` and `video/webm` stay in the allowed upload types for the agent roles (WordPress default; please
+   confirm no Nostek Core filter removes them), and Nostek Core's content checks keep a `core/video` block whose
+   `src` / `poster` are on the site's media URL (no other video hosts).
+4. Optional: a poster image is required for every `core/video` block on public pages (accessibility + no black box).
+
+### Please answer with
+A `CL-NID-…` entry naming the release where 1–3 are live on staging and on production, and the actual limits.

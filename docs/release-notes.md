@@ -6,6 +6,22 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+### WEB-51 photos and galleries enlarge on click (theme 0.13.0)
+
+- Every Image block without a link now enlarges on click (WordPress core lightbox, switched on for the whole site in `theme.json`); in a Gallery the enlarged view has left/right arrows and swipe. Existing articles and pages get it without editing them. Icons (`is-style-icon`) and the brand hero art stay still; editors can switch it off per image (link button → **Expand on click**).
+- Polaroid images: the tape no longer catches the click, and the enlarged view shows the plain photo (no frame, tilt or sepia).
+- New Gallery style **Polaroid** and pattern **Galeri polaroid (klik untuk perbesar)** under Nostek – Elemen.
+- Agents: markup for enlargeable images, galleries and "link to media file" in `docs/content-elements.md`.
+
+After the production deploy (nostek.id), on an article or page with a photo, light and dark, desktop and phone:
+- [ ] Click a polaroid photo: it opens large without frame or tilt; Escape / tap closes it.
+- [ ] Click a gallery photo: it opens large, arrows go to the next photo.
+- [ ] Icons in info boxes and the home brand hero do not react to a click.
+
+Checks on staging after the merge to `main`: the same three.
+
+## Released 2026-11-29 (release PR #60)
+
 ### WEB-46 production lanes (no change on the live site itself)
 
 - Site setup can target nostek.id (from branch `production`, environment `production`, own Application Password).
@@ -21,8 +37,10 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 - Arrows: where the page has room beside the row (wide screens) they sit outside the cards at the middle of the card height; on narrower screens and phones they sit level with the middle of the card image, so they never cover a badge or title. `motion.js` sets `--nk-arrow-top`; without JS the CSS keeps the middle of the cards.
 
 After the production deploy (nostek.id), on any article at 1920 px, 1366 px and a phone, light and dark:
-- [ ] Scroll the "Baca Juga" row to the end: every fully shown card has its left border and full title.
-- [ ] Arrows are not over a title or badge.
+- [x] Scroll the "Baca Juga" row to the end: every fully shown card has its left border and full title.
+- [x] Arrows are not over a title or badge.
+
+[VERIFIED 2026-11-29 22:3x WIB, nostek.id serves theme 0.12.4] Playwright on `/memilih-nas-rumah-kantor-kecil/` at 1920 px, 1366 px and Pixel 7, light + dark, row at start and at end: cut cards in view 0 on desktop (phone keeps its 82 % card peek); arrows outside the row at 49 % on 1920 px, level with the image middle on 1366 px and phone.
 
 ## Done on nostek.id 2026-11-27 (settings only, no code release)
 
