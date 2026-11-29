@@ -471,6 +471,13 @@
 			"postTypes": [
 				"page"
 			]
+		},
+		{
+			"name": "page-rails",
+			"title": "Page with side panels (always)",
+			"postTypes": [
+				"page"
+			]
 		}
 	]
 }
