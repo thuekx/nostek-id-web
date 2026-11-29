@@ -245,7 +245,8 @@ function nostek_url_path( $url ) {
  * box + Services on the right. A page built from full-width sections
  * (a slider or any full-width block) gets the landing layout instead, so
  * banners and bands stay edge to edge. A template picked in the editor
- * always wins.
+ * (or `template` over the REST API) always wins: "page-rails" keeps the side
+ * panels whatever the content, "page-landing" forces full width (WEB-53).
  */
 add_filter( 'page_template_hierarchy', 'nostek_page_layout_hierarchy' );
 function nostek_page_layout_hierarchy( $templates ) {

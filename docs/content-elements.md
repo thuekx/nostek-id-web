@@ -7,6 +7,25 @@ Every element below works in two ways:
 
 Nostek blocks (`nostek/...`) come from the Nostek Core plugin. If the plugin is off, they render nothing; core blocks with a Nostek style fall back to the plain WordPress look.
 
+## Page layout: side panels or landing (pages only)
+
+A **page** gets one of two layouts. Articles (posts) always have side panels; this section is only about pages.
+
+| Layout | Looks like | Example |
+|---|---|---|
+| **Side panels** | Left: "Di bagian ini" + "Daftar isi". Middle: the content. Right: "Info halaman" + "Nostek Services". | IT Managed Services |
+| **Landing** | No side panels; full-width bands edge to edge, like the home page. | Services overview with a slider |
+
+How the theme chooses (`nostek_page_layout_hierarchy()` in the theme's `functions.php`):
+
+1. A template set on the page always wins: `"template": "page-rails"` = side panels, `"template": "page-landing"` = landing.
+2. Without a template, the page becomes **landing** as soon as **one top-level block** is a `nostek/slider` or has `"align":"full"`. Examples: a Group with `is-style-torn` (the torn paper band is always `align: full`), a full-width Cover or image, a full-width Gallery.
+3. Everything else gives **side panels**: headings, paragraphs, lists (check, steps), card frames, info boxes, accordions, tabs, galleries without `align`, wide (`"align":"wide"`) blocks, and full-width blocks nested inside another block.
+
+**Rule for agents:** a service, help or info page always sends `"template": "page-rails"` with `POST /wp/v2/pages` (or `POST /wp/v2/pages/<id>`). Then every element, the torn paper band included, may be used and the side panels stay: inside a side-panel page the torn band sits in the content column. Send `"template": "page-landing"` only when a page is asked for as a landing page. Send `"template": ""` to go back to the automatic choice.
+
+In the editor: page settings (right panel) → **Template** → "Page with side panels (always)" or "Landing page (full-width sections)".
+
 ## Slider (`nostek/slider`)
 
 Each slide is a **Cover** block. In the editor: **Tambah slide** button, arrows to reorder, ⋮ → Delete to remove. Settings (right panel): autoplay on/off, seconds between slides.
@@ -154,7 +173,7 @@ https://www.youtube.com/watch?v=VIDEO_ID
 
 ## Section with torn paper edges (core Group + style)
 
-Full-width band, torn edge top and bottom. Without a background colour it is dark ink with cream text; pick another colour in the editor if needed.
+Full-width band, torn edge top and bottom. On a page without a template it switches the page to landing (no side panels); on a page with `"template": "page-rails"` it stays in the content column (see [Page layout](#page-layout-side-panels-or-landing-pages-only)). Without a background colour it is dark ink with cream text; pick another colour in the editor if needed.
 
 ```html
 <!-- wp:group {"align":"full","className":"is-style-torn","layout":{"type":"constrained"}} -->
