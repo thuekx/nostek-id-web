@@ -6,6 +6,17 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+### WEB-53 page template "Page with side panels (always)" (theme 0.13.2)
+
+- New page template `page-rails`: the page keeps its side panels (Daftar isi, Info halaman, Nostek Services) whatever the content, so a torn paper band or other full-width block no longer turns a service page into a landing page. Pages without a template keep the automatic choice (landing when a top-level block is full width or a slider).
+- Agents set it with `"template": "page-rails"` over the REST API; rules in `docs/content-elements.md` → Page layout.
+
+After the production deploy (nostek.id):
+- [ ] `/services/photography/` and `/services/videography/` with template "Page with side panels (always)": left and right panels shown.
+- [ ] `/services/it-managed-services/` unchanged.
+
+## Released 2026-11-30 (release PR #64)
+
 ### WEB-52 polaroid gallery photos no longer empty, washi tape on gallery cards (theme 0.13.1)
 
 - Gallery style Polaroid: photos showed as an empty card with only the caption (seen on the "Strip photobooth" gallery). Core gives a gallery caption `flex: 1 1 100%` and a cropped photo `flex: 1 0 0%`; with the caption under the photo the caption took the whole card and the photo shrank to about 6 px. The photo now keeps its height, the caption only takes its text height. Markup of the agents was correct and needs no change.
@@ -16,6 +27,8 @@ After the production deploy (nostek.id), on the page with the "Strip photobooth"
 - [ ] Every gallery card shows its photo, caption below it, tape on two corners.
 - [ ] Click a photo: it opens large, arrows go to the next photo.
 - [ ] No sideways scroll on a phone.
+
+[VERIFIED 2026-11-30 00:3x WIB] nostek.id serves theme 0.13.1 (production Deploy success). The click checks on the Strip photobooth page wait for its preview.
 
 ## Released 2026-11-29 (release PR #62)
 
