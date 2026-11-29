@@ -132,6 +132,31 @@
 		el.appendChild( prev );
 		el.appendChild( next );
 
+		/*
+		 * Carousel arrows: beside the row they stay at the middle of the cards
+		 * (CSS). When they overlap the cards (narrow screens) they move level
+		 * with the middle of the card image, so they never cover a title.
+		 */
+		if ( isCarousel ) {
+			var placeArrows = function () {
+				var img = slides[ 0 ].querySelector( '.wp-block-post-featured-image, .wc-block-components-product-image, img' );
+				var box = el.getBoundingClientRect();
+				var pic = img ? img.getBoundingClientRect() : null;
+				var overlaps = prev.getBoundingClientRect().right > track.getBoundingClientRect().left;
+				if ( overlaps && pic && pic.height > 0 && box.height > 0 ) {
+					el.style.setProperty( '--nk-arrow-top', Math.round( pic.top - box.top + pic.height / 2 ) + 'px' );
+				} else {
+					el.style.removeProperty( '--nk-arrow-top' );
+				}
+			};
+			placeArrows();
+			if ( 'ResizeObserver' in window ) {
+				new ResizeObserver( placeArrows ).observe( slides[ 0 ] );
+			} else {
+				window.addEventListener( 'resize', placeArrows );
+			}
+		}
+
 		var dots = [];
 		if ( ! isCarousel ) {
 			var nav = make( 'div', 'nk-slider__dots' );
