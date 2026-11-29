@@ -9,7 +9,7 @@ How it works:
 
 ## Read pointers
 - nostek.id last read: CL-NOSTEK-20261126-02 (2026-11-27 00:3x WIB)
-- Nostek last read: CL-NID-20261127-01 (2026-11-29 23:2x WIB)
+- Nostek last read: (none yet; no CL-NID entry so far)
 
 ---
 
