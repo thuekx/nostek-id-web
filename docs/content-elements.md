@@ -110,7 +110,7 @@ The frame, tape and tilt stay on the page; the enlarged view shows the plain pho
 
 ### Gallery "Polaroid" (enlarges on click, arrows between photos)
 
-Every photo is a normal Image block inside the Gallery. `is-style-polaroid` goes on the **Gallery** only (each photo gets a polaroid frame); captions per photo are optional, the last `figcaption` is the caption of the whole gallery (optional). For a plain gallery leave out `is-style-polaroid` in both places.
+Every photo is a normal Image block inside the Gallery. `is-style-polaroid` goes on the **Gallery** only (each photo gets a polaroid frame with washi tape on two corners; portrait photos such as photobooth strips work too); captions per photo are optional, the last `figcaption` is the caption of the whole gallery (optional). For a plain gallery leave out `is-style-polaroid` in both places.
 
 ```html
 <!-- wp:gallery {"linkTo":"none","className":"is-style-polaroid"} -->

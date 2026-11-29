@@ -50,6 +50,22 @@ I2=$(wp media import "$WORK/p2.png" --porcelain)
 I3=$(wp media import "$WORK/p3.png" --porcelain)
 u() { wp eval "echo wp_get_attachment_image_url($1,'large');"; }
 U1=$(u "$I1"); U2=$(u "$I2"); U3=$(u "$I3"); F1=$(wp eval "echo wp_get_attachment_url($I1);")
+# Portrait photos (photobooth strips) for a gallery far down the page: WordPress
+# gives those images loading="lazy" + sizes="auto" (WEB-52 empty-photo case).
+php -r '$i=imagecreatetruecolor(600,1400);imagefill($i,0,0,imagecolorallocate($i,180,60,60));imagepng($i,"'"$WORK/strip.png"'");'
+LOW=""
+for n in 1 2 3 4 5 6; do
+	S=$(wp media import "$WORK/strip.png" --porcelain); SU=$(u "$S")
+	LOW="$LOW<!-- wp:image {\"id\":$S,\"sizeSlug\":\"large\",\"linkDestination\":\"none\"} -->
+<figure class=\"wp-block-image size-large\"><img src=\"$SU\" alt=\"Strip $n\" class=\"wp-image-$S\"/><figcaption class=\"wp-element-caption\">Tema $n</figcaption></figure>
+<!-- /wp:image -->
+"
+done
+FILL=""
+for n in $(seq 1 40); do FILL="$FILL<!-- wp:paragraph -->
+<p>Isi paragraf panjang nomor $n untuk mendorong galeri ke bawah halaman.</p>
+<!-- /wp:paragraph -->
+"; done
 
 # The markup below is the same as in docs/content-elements.md.
 cat > "$WORK/post.html" <<HTML
@@ -82,6 +98,11 @@ cat > "$WORK/post.html" <<HTML
 <!-- wp:image {"id":$I3,"sizeSlug":"large","lightbox":{"enabled":false}} -->
 <figure class="wp-block-image size-large" id="t-off"><img src="$U3" alt="Off" class="wp-image-$I3"/></figure>
 <!-- /wp:image -->
+
+$FILL
+<!-- wp:gallery {"columns":3,"linkTo":"none","className":"is-style-polaroid"} -->
+<figure class="wp-block-gallery has-nested-images columns-3 is-cropped is-style-polaroid" id="t-gallery-low">$LOW</figure>
+<!-- /wp:gallery -->
 HTML
 PID=$(wp post create "$WORK/post.html" --post_title="Lightbox test" --post_status=publish --porcelain)
 URL=$(wp post url "$PID")
@@ -101,6 +122,8 @@ const { chromium } = require('playwright');
 	await p.goto(process.env.URL, { waitUntil: 'networkidle' });
 	const has = (sel) => p.locator(`${sel} [data-wp-interactive], ${sel}[data-wp-interactive]`).count().then((c) => c > 0);
 	check('polaroid image can enlarge', await has('#t-polaroid'), true);
+	const top = await p.locator('#t-gallery img').evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().height)));
+	check('top polaroid gallery photos are drawn (height > 100 px): ' + top.join(','), top.every((h) => h > 100), true);
 	check('gallery images can enlarge (3)', await p.locator('#t-gallery figure.wp-block-image[data-wp-interactive]').count(), 3);
 	check('image linked to the media file keeps its link, no lightbox', await has('#t-link') + '/' + await p.locator('#t-link a').count(), 'false/1');
 	check('icon image stays still', await has('#t-icon'), false);
@@ -130,8 +153,32 @@ const { chromium } = require('playwright');
 	await p.keyboard.press('Escape');
 	await p.waitForTimeout(600);
 
+	const low = p.locator('#t-gallery-low');
+	check('far-down gallery photos are lazy', await low.locator('img[loading="lazy"]').count(), 6);
+	await low.scrollIntoViewIfNeeded();
+	await p.waitForTimeout(1200);
+	const hs = await low.locator('img').evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().height)));
+	check('far-down polaroid gallery photos are drawn (height > 100 px): ' + hs.join(','), hs.every((h) => h > 100), true);
+	const tape = await low.locator('figure.wp-block-image').first().evaluate((f) => { const b = getComputedStyle(f, '::before'), a = getComputedStyle(f, '::after'); return [b.content, a.content, b.width, b.backdropFilter, b.pointerEvents].join(' '); });
+	check('polaroid gallery cards carry two tape pieces (no core blur strip)', tape, '"" "" 64px none none');
+	check('far-down gallery photos loaded', await low.locator('img').evaluateAll((a) => a.every((e) => e.complete && e.naturalWidth > 0)), true);
+	await shot('web52-gallery-low.png');
+	await low.locator('img').nth(1).click();
+	await p.waitForTimeout(800);
+	check('far-down gallery photo opens large', await ov.evaluate((e) => e.classList.contains('active')), true);
+	await p.keyboard.press('Escape');
+	await p.waitForTimeout(600);
+
 	await Promise.all([p.waitForURL(/\.png$/), p.locator('#t-link a').click()]);
 	check('linked image opens the media file', /\.png$/.test(p.url()), true);
+	await p.setViewportSize({ width: 390, height: 844 });
+	await p.goto(process.env.URL, { waitUntil: 'networkidle' });
+	await p.locator('#t-gallery-low').scrollIntoViewIfNeeded();
+	await p.waitForTimeout(1000);
+	check('phone: no sideways scroll from the tape', await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+	const ph = await p.locator('#t-gallery-low img').evaluateAll((a) => a.map((e) => Math.round(e.getBoundingClientRect().height)));
+	check('phone: polaroid gallery photos are drawn: ' + ph.join(','), ph.every((h) => h > 100), true);
+	await shot('web52-gallery-phone.png');
 	await b.close();
 	console.log(`RESULT image-lightbox-wp ${ok === n ? 'PASS' : 'FAIL'} ${ok}/${n}`);
 	process.exit(ok === n ? 0 : 1);
