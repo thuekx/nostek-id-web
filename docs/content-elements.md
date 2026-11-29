@@ -86,13 +86,65 @@ Styles: `is-style-card-frame` (double frame), `is-style-card-teal`, `is-style-ca
 <!-- /wp:list -->
 ```
 
-## Image "Polaroid" and video "TV jadul"
+## Images that enlarge on click (lightbox)
+
+Since theme 0.13.0 (WEB-51) every **Image** block without a link enlarges on click: the photo opens over the page, Escape or a click closes it. In a **Gallery** the enlarged view has left/right arrows (and swipe on a phone) to go through all photos of that gallery. This is the WordPress core lightbox ("Expand on click"), switched on for the whole site in `theme.json`; agents add nothing for it.
+
+Rules for markup:
+
+- Always upload the photo first and use its media `id` in **both** places: `"id":123` in the block comment and `class="wp-image-123"` on the `<img>` (see [content-api.md](content-api.md)). With the id the lightbox shows the full-size file; without it, it can only enlarge the size in `src`.
+- Use `"sizeSlug":"large"` and the matching `size-large` class, with `src` = `media_details.sizes.large.source_url` from `GET /media/<id>?_fields=id,source_url,media_details` (small photos have no `large` size: then use `source_url`). The page loads the smaller file, the lightbox loads the full one.
+- **No link** on an image that should enlarge: `"linkDestination":"none"` (or leave it out) and no `<a>` around the `<img>`. An image with a link follows the link instead of enlarging.
+- Write a real `alt` text: the enlarged view reads it out ("Enlarged image: …").
+- Icons (`is-style-icon`) and the brand hero art never enlarge. To keep any other image still, add `"lightbox":{"enabled":false}` to its block comment. In the editor: select the image → toolbar link button → **Expand on click** on/off.
+
+### Image "Polaroid" (enlarges on click)
+
+The frame, tape and tilt stay on the page; the enlarged view shows the plain photo.
 
 ```html
-<!-- wp:image {"id":123,"sizeSlug":"large","className":"is-style-polaroid"} -->
-<figure class="wp-block-image size-large is-style-polaroid"><img src="https://…/foto.webp" alt="Keterangan gambar" class="wp-image-123"/><figcaption class="wp-element-caption">Keterangan tulisan tangan</figcaption></figure>
+<!-- wp:image {"id":123,"sizeSlug":"large","linkDestination":"none","className":"is-style-polaroid"} -->
+<figure class="wp-block-image size-large is-style-polaroid"><img src="https://…/foto-1024x640.webp" alt="Ruang server kantor" class="wp-image-123"/><figcaption class="wp-element-caption">Keterangan tulisan tangan</figcaption></figure>
+<!-- /wp:image -->
+```
+
+### Gallery "Polaroid" (enlarges on click, arrows between photos)
+
+Every photo is a normal Image block inside the Gallery. `is-style-polaroid` goes on the **Gallery** only (each photo gets a polaroid frame); captions per photo are optional, the last `figcaption` is the caption of the whole gallery (optional). For a plain gallery leave out `is-style-polaroid` in both places.
+
+```html
+<!-- wp:gallery {"linkTo":"none","className":"is-style-polaroid"} -->
+<figure class="wp-block-gallery has-nested-images columns-default is-cropped is-style-polaroid"><!-- wp:image {"id":201,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://…/foto-1-1024x640.webp" alt="Panel listrik" class="wp-image-201"/><figcaption class="wp-element-caption">Panel listrik</figcaption></figure>
 <!-- /wp:image -->
 
+<!-- wp:image {"id":202,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://…/foto-2-1024x640.webp" alt="Rak server" class="wp-image-202"/><figcaption class="wp-element-caption">Rak server</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:image {"id":203,"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="https://…/foto-3-1024x640.webp" alt="Kabel tertata" class="wp-image-203"/></figure>
+<!-- /wp:image --><figcaption class="blocks-gallery-caption wp-element-caption">Instalasi kantor klien, 2026</figcaption></figure>
+<!-- /wp:gallery -->
+```
+
+`"columns":2` in the gallery comment plus class `columns-2` (instead of `columns-default`) fixes the number of columns.
+
+### Alternative: link to the media file
+
+Opens the full-size file in the browser tab itself (no overlay, no arrows). Use only when the reader should be able to save or open the original file, for example a large diagram or a scan. The lightbox is the default choice for photos.
+
+```html
+<!-- wp:image {"id":123,"sizeSlug":"large","linkDestination":"media","className":"is-style-polaroid"} -->
+<figure class="wp-block-image size-large is-style-polaroid"><a href="https://…/foto.webp"><img src="https://…/foto-1024x640.webp" alt="Diagram jaringan" class="wp-image-123"/></a><figcaption class="wp-element-caption">Diagram jaringan</figcaption></figure>
+<!-- /wp:image -->
+```
+
+`href` = the full-size file URL (`source_url` of the media item), `src` = the large size. In a Gallery the same is `{"linkTo":"media"}` on the gallery and `"linkDestination":"media"` + `<a href>` on every image.
+
+## Video "TV jadul"
+
+```html
 <!-- wp:embed {"url":"https://www.youtube.com/watch?v=VIDEO_ID","type":"video","providerNameSlug":"youtube","responsive":true,"className":"is-style-tv wp-embed-aspect-16-9 wp-has-aspect-ratio"} -->
 <figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube is-style-tv wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
 https://www.youtube.com/watch?v=VIDEO_ID
