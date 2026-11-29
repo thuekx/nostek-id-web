@@ -6,6 +6,10 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+Nothing yet.
+
+## Released 2026-11-30 (release PR #66)
+
 ### WEB-53 page template "Page with side panels (always)" (theme 0.13.2)
 
 - New page template `page-rails`: the page keeps its side panels (Daftar isi, Info halaman, Nostek Services) whatever the content, so a torn paper band or other full-width block no longer turns a service page into a landing page. Pages without a template keep the automatic choice (landing when a top-level block is full width or a slider).
@@ -13,7 +17,9 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 After the production deploy (nostek.id):
 - [ ] `/services/photography/` and `/services/videography/` with template "Page with side panels (always)": left and right panels shown.
-- [ ] `/services/it-managed-services/` unchanged.
+- [x] `/services/it-managed-services/` unchanged.
+
+[VERIFIED 2026-11-30 01:0x WIB] nostek.id serves theme 0.13.2 (production Deploy success); home: torn band, no side panels (unchanged); IT Managed Services: side panels. Photography / Videography still landing until their pending versions with `template: page-rails` are approved (agents told via maint log 20261130-01-w).
 
 ## Released 2026-11-30 (release PR #64)
 
