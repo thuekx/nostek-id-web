@@ -6,7 +6,15 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-Nothing yet.
+### WEB-54 torn paper band keeps the side panels, marker class `nk-page-rails` (theme 0.13.3)
+
+- A torn paper band (`is-style-torn`) no longer turns a page into a landing page: on a normal page it sits in the content column and the side panels stay, with no template needed (the writing agents' tools cannot set a template). Landing still comes from a slider or another full-width block (Services, Market, About start with a slider and stay landing); the home page is not affected.
+- A top-level block with class `nk-page-rails` keeps the side panels whatever else is on the page (same as template `page-rails`).
+
+After the production deploy (nostek.id):
+- [ ] `/services/photography/` and `/services/videography/`: side panels, torn band in the content column.
+- [ ] Home, `/services/`, `/market/`, `/about/`: unchanged (full width).
+- [ ] `/services/it-managed-services/`: unchanged.
 
 ## Released 2026-11-30 (release PR #66)
 
