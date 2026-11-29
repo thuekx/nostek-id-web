@@ -6,7 +6,19 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-Nothing yet.
+### WEB-51 photos and galleries enlarge on click (theme 0.13.0)
+
+- Every Image block without a link now enlarges on click (WordPress core lightbox, switched on for the whole site in `theme.json`); in a Gallery the enlarged view has left/right arrows and swipe. Existing articles and pages get it without editing them. Icons (`is-style-icon`) and the brand hero art stay still; editors can switch it off per image (link button → **Expand on click**).
+- Polaroid images: the tape no longer catches the click, and the enlarged view shows the plain photo (no frame, tilt or sepia).
+- New Gallery style **Polaroid** and pattern **Galeri polaroid (klik untuk perbesar)** under Nostek – Elemen.
+- Agents: markup for enlargeable images, galleries and "link to media file" in `docs/content-elements.md`.
+
+After the production deploy (nostek.id), on an article or page with a photo, light and dark, desktop and phone:
+- [ ] Click a polaroid photo: it opens large without frame or tilt; Escape / tap closes it.
+- [ ] Click a gallery photo: it opens large, arrows go to the next photo.
+- [ ] Icons in info boxes and the home brand hero do not react to a click.
+
+Checks on staging after the merge to `main`: the same three.
 
 ## Released 2026-11-29 (release PR #60)
 
