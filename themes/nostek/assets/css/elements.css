@@ -316,6 +316,15 @@
 	right: -18px;
 	transform: rotate(35deg);
 }
+/* Phones: the photo fills the column, so the tape stays inside the screen. */
+@media (max-width: 600px) {
+	.wp-block-image.is-style-polaroid::before {
+		left: -6px;
+	}
+	.wp-block-image.is-style-polaroid::after {
+		right: -6px;
+	}
+}
 
 /* The tape sits over the photo corners: let clicks reach the photo. */
 .wp-block-image.is-style-polaroid::before,
@@ -326,7 +335,7 @@
 /* ---------- Gallery "Polaroid" (core Gallery + style) ---------- */
 .wp-block-gallery.is-style-polaroid {
 	gap: 1.5rem;
-	padding: 0.75rem 0.25rem;
+	padding: 0.75rem 1rem;
 }
 .wp-block-gallery.is-style-polaroid figure.wp-block-image {
 	padding: 10px 10px 0;
@@ -341,8 +350,54 @@
 .wp-block-gallery.is-style-polaroid figure.wp-block-image img {
 	filter: sepia(0.3);
 }
+/*
+ * Washi tape on two corners of every card, like the single polaroid (WEB-52).
+ * Core uses figure:has(figcaption)::before for a blur strip under an overlaid
+ * caption; that strip is not needed here, so its blur, mask and size are reset.
+ */
+.wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image::before,
+.wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image::after {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	top: -9px;
+	bottom: auto;
+	width: 64px;
+	height: 20px;
+	max-height: none;
+	background: rgba(192, 161, 47, 0.55);
+	backdrop-filter: none;
+	-webkit-mask-image: none;
+	mask-image: none;
+	pointer-events: none;
+}
+.wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image::before {
+	left: -14px;
+	right: auto;
+	transform: rotate(-35deg);
+}
+.wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image::after {
+	left: auto;
+	right: -14px;
+	transform: rotate(35deg);
+}
+/*
+ * WEB-52: core gives a gallery caption flex: 1 1 100% (it is normally laid over
+ * the photo) and a cropped photo flex: 1 0 0%. With the caption below the photo
+ * the caption took the whole card and the photo shrank to a few pixels. The
+ * photo now keeps its own height (and fills the card when a neighbour is
+ * taller); the caption only takes its text height.
+ */
+.wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image:not(#individual-image) img {
+	flex: 1 1 auto;
+	min-height: 0;
+}
+.wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image:not(#individual-image) > :is(div, a) {
+	flex: 1 1 auto;
+}
 .wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image figcaption {
 	position: static;
+	flex: 0 0 auto;
 	max-height: none;
 	margin: 0;
 	padding: 0.45rem 0 0.6rem;
@@ -355,9 +410,6 @@
 	text-transform: none;
 	letter-spacing: 0;
 	text-shadow: none;
-}
-.wp-block-gallery.is-style-polaroid.has-nested-images figure.wp-block-image figcaption::before {
-	display: none;
 }
 
 /* ---------- Enlarge on click (core lightbox, WEB-51) ---------- */
