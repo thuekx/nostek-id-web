@@ -243,8 +243,9 @@ function nostek_url_path( $url ) {
  * Page layouts (WEB-40). The default page template is the reading layout:
  * narrow text column, section menu + table of contents on the left, help
  * box + Services on the right. A page built from full-width sections
- * (a slider or any full-width block) gets the landing layout instead, so
- * banners and bands stay edge to edge. A template picked in the editor
+ * (a slider or a full-width block other than the torn paper band) gets the
+ * landing layout instead, so banners and bands stay edge to edge. A top-level
+ * block with class nk-page-rails keeps the side panels (WEB-54). A template picked in the editor
  * (or `template` over the REST API) always wins: "page-rails" keeps the side
  * panels whatever the content, "page-landing" forces full width (WEB-53).
  */
@@ -254,6 +255,10 @@ function nostek_page_layout_hierarchy( $templates ) {
 	if ( ! $page instanceof WP_Post || 'page' !== $page->post_type || get_page_template_slug( $page ) ) {
 		return $templates;
 	}
+	if ( nostek_page_wants_rails( $page->post_content ) ) {
+		array_unshift( $templates, 'page-rails.php' );
+		return $templates;
+	}
 	if ( nostek_page_is_landing( $page->post_content ) ) {
 		array_unshift( $templates, 'page-landing.php' );
 	}
@@ -261,7 +266,26 @@ function nostek_page_layout_hierarchy( $templates ) {
 }
 
 /**
- * True when the page content has a top-level full-width block or a slider.
+ * True when a top-level block carries the class nk-page-rails (WEB-54): the
+ * same result as the template page-rails, for writers whose tools can only send
+ * content (no template field).
+ *
+ * @param string $content Raw block markup.
+ * @return bool
+ */
+function nostek_page_wants_rails( $content ) {
+	foreach ( parse_blocks( (string) $content ) as $block ) {
+		$classes = ' ' . ( $block['attrs']['className'] ?? '' ) . ' ';
+		if ( str_contains( $classes, ' nk-page-rails ' ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * True when the page content has a top-level slider or a top-level
+ * full-width block other than the torn paper band.
  *
  * @param string $content Raw block markup.
  * @return bool
@@ -271,7 +295,13 @@ function nostek_page_is_landing( $content ) {
 		if ( empty( $block['blockName'] ) ) {
 			continue;
 		}
-		if ( 'nostek/slider' === $block['blockName'] || 'full' === ( $block['attrs']['align'] ?? '' ) ) {
+		if ( 'nostek/slider' === $block['blockName'] ) {
+			return true;
+		}
+		// A torn paper band is a section divider: it sits in the content
+		// column on a side-panel page and never makes a page landing (WEB-54).
+		$classes = ' ' . ( $block['attrs']['className'] ?? '' ) . ' ';
+		if ( 'full' === ( $block['attrs']['align'] ?? '' ) && ! str_contains( $classes, ' is-style-torn ' ) ) {
 			return true;
 		}
 	}

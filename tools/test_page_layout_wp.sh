@@ -66,6 +66,18 @@ P_TORN=$(mk torn "$PARA $TORN")
 P_FORCED=$(mk torn-rails "$PARA $TORN")
 # Same call an agent makes: POST /wp/v2/pages/<id> {"template":"page-rails"}.
 REST=$(wp eval "wp_set_current_user(1); \$r=new WP_REST_Request('POST','/wp/v2/pages/$P_FORCED'); \$r->set_body_params(['template'=>'page-rails']); \$s=rest_do_request(\$r); echo \$s->get_status().' '.(\$s->get_data()['template']??'');")
+SLIDER='<!-- wp:nostek/slider {"align":"full"} -->
+<div class="wp-block-nostek-slider alignfull"></div>
+<!-- /wp:nostek/slider -->'
+COVER='<!-- wp:cover {"align":"full","dimRatio":100,"overlayColor":"ink"} -->
+<div class="wp-block-cover alignfull"><span aria-hidden="true" class="wp-block-cover__background has-ink-background-color has-background-dim-100 has-background-dim"></span><div class="wp-block-cover__inner-container"><!-- wp:paragraph --><p>Banner</p><!-- /wp:paragraph --></div></div>
+<!-- /wp:cover -->'
+MARK='<!-- wp:heading {"className":"nk-page-rails"} -->
+<h2 class="wp-block-heading nk-page-rails">Yang kami kerjakan</h2>
+<!-- /wp:heading -->'
+P_SLIDE=$(mk slider-torn "$SLIDER $PARA $TORN")
+P_COVER=$(mk full-cover "$PARA $COVER")
+P_MARK=$(mk marker-cover "$MARK $COVER")
 P_LAND=$(mk forced-landing "$PARA")
 wp post meta update "$P_LAND" _wp_page_template page-landing >/dev/null
 php -S "127.0.0.1:${PORT}" >/dev/null 2>&1 &
@@ -80,7 +92,10 @@ layout() {
 }
 check 'page with headings and text: side panels' "$(layout plain)" rails
 check 'page with polaroid gallery + card frame: side panels' "$(layout gallery-card)" rails
-check 'page with a full-width torn band: landing (automatic)' "$(layout torn)" landing
+check 'page with a full-width torn band: side panels (torn band never makes landing)' "$(layout torn)" rails
+check 'page with slider + torn band: landing (automatic)' "$(layout slider-torn)" landing
+check 'page with a full-width cover: landing (automatic)' "$(layout full-cover)" landing
+check 'full-width cover + class nk-page-rails: side panels' "$(layout marker-cover)" rails
 check 'REST template page-rails accepted' "$REST" "200 page-rails"
 check 'torn band + template page-rails: side panels' "$(layout torn-rails)" rails
 check 'template page-landing without full-width block: landing' "$(layout forced-landing)" landing
