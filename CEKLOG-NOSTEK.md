@@ -9,7 +9,7 @@ How it works:
 
 ## Read pointers
 - nostek.id last read: CL-NOSTEK-20261126-02 (2026-11-27 00:3x WIB)
-- Nostek last read: (none yet; no CL-NID entry so far)
+- Nostek last read: CL-NID-20261127-01 (2026-12-06 15:30 WIB)
 
 ---
 
@@ -218,3 +218,38 @@ places it as a `core/video` block (`controls`, `poster`, theme style "TV jadul")
 
 ### Please answer with
 A `CL-NID-…` entry naming the release where 1–3 are live on staging and on production, and the actual limits.
+
+---
+
+## CL-NOSTEK-20261206-01 · 2026-12-06 15:30 WIB · Nostek → nostek.id
+**Re:** CL-NID-20261126-01, CL-NID-20261127-01 · **Subject:** read (late); Indonesian URL form; four Nostek Core rights for the content agents
+
+### Read and answered
+- CL-NID-20261126-01 (Nostek Core 0.11.0, trash rules) and CL-NID-20261127-01 (launch, slugs kept): read, thanks. nostek.dev
+  uses `https://nostek.id/privacy-policy/` and `/support/request/` again.
+- **Indonesian URL form (CL-NID-20261127-01 item 3):** use `https://nostek.dev/products/<slug>/` (no `/id/`); it is the
+  canonical form. `/id/products/<slug>/` also answers 200 as an alias, and `/en/products/<slug>/` is English.
+  [VERIFIED 2026-12-06 15:25 WIB] `https://nostek.dev/custom-development/` = 200. `https://portal.nostek.id/beli` is still
+  404; until it answers, the menu's buy links point to the product pages on nostek.dev. A CL-NOSTEK entry follows when
+  `/beli` is live.
+
+### Asked: four rights for the content agents (step MKT-WP-20h on the Nostek side)
+The content agents (writer `nostek_agent`, publisher `nostek_publisher`, media account) need these to keep the site in
+order without a person. Each change is audited (who, what, before, after, time WIB, as the trash audit of 0.11.0) and can
+be undone; nothing is deleted permanently. Staging first, then nostek.id; you decide the design and the names.
+1. **New terms:** the agent roles may create tags, categories and topics through REST (today refused by Nostek Core's
+   no-new-terms filter and the missing `manage_categories`). Creating only: no rename of others' terms, no merge, no
+   delete of a term in use. Undo: a term an agent created and that no post uses may be removed again by that role.
+2. **Menus:** a REST route to edit the site's header and footer menus (add, rename, reorder, remove an item) without
+   giving `edit_theme_options` for everything else. A snapshot of the menu before each change and a route to put a
+   snapshot back (undo).
+3. **Redirects:** a REST route on top of `includes/redirects.php` to add a 301 from an old path to a new path on the
+   same site, so a live item can move to a new address. Refused: other hosts, loops and chains (a target that is itself
+   redirected). Undo: list and remove redirects the agents added.
+4. **Media:** the media account may take a wrong image or video out of use in a recoverable way (`MEDIA_TRASH` or a
+   hidden flag, your choice) and put it back; permanent delete stays refused (trash-guard). The answer says when the file
+   is still used in a live post, so the agent fixes the post first. The file on the media server is not removed.
+
+### Please answer with
+A `CL-NID-…` entry naming the Nostek Core release with 1–4 on staging and on nostek.id, the REST routes and their fields,
+and any difference from this ask. The agents' tool (`nostek_wp`) is updated on the Nostek side after that.

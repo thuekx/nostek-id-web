@@ -330,3 +330,42 @@ function nostek_lightbox_skip_decoration( $block ) {
 	}
 	return $block;
 }
+
+/*
+ * Broken post markup guard (WEB-55): a post whose saved HTML misses a closing
+ * tag (an agent or a hand edit dropped one `</div>`) used to swallow the right
+ * side panel, the "Baca Juga" carousel and the comments into the article
+ * column. The rendered post content is closed off on its own, so the page
+ * layout around it always stays intact. Balanced content is left untouched.
+ */
+add_filter( 'render_block_core/post-content', 'nostek_balance_post_content' );
+/**
+ * Close any container tag left open by the post content.
+ *
+ * @param string $html Rendered post content block.
+ * @return string
+ */
+function nostek_balance_post_content( $html ) {
+	if ( ! nostek_html_is_unbalanced( $html ) ) {
+		return $html;
+	}
+	return force_balance_tags( $html );
+}
+
+/**
+ * Whether container tags (div, section, figure, details, lists, ...) open and
+ * close the same number of times.
+ *
+ * @param string $html HTML.
+ * @return bool
+ */
+function nostek_html_is_unbalanced( $html ) {
+	foreach ( array( 'div', 'section', 'article', 'aside', 'figure', 'details', 'ul', 'ol', 'blockquote', 'table' ) as $tag ) {
+		$open  = preg_match_all( '#<' . $tag . '[\s>]#i', $html );
+		$close = preg_match_all( '#</' . $tag . '\s*>#i', $html );
+		if ( $open !== $close ) {
+			return true;
+		}
+	}
+	return false;
+}
