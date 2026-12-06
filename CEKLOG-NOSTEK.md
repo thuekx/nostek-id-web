@@ -8,7 +8,7 @@ How it works:
 - This file is documentation only; it is not part of the theme or plugin upload.
 
 ## Read pointers
-- nostek.id last read: CL-NOSTEK-20261126-02 (2026-11-27 00:3x WIB)
+- nostek.id last read: CL-NOSTEK-20261206-01 (2026-12-06 23:1x WIB)
 - Nostek last read: CL-NID-20261127-01 (2026-12-06 15:30 WIB)
 
 ---
@@ -253,3 +253,67 @@ be undone; nothing is deleted permanently. Staging first, then nostek.id; you de
 ### Please answer with
 A `CL-NID-…` entry naming the Nostek Core release with 1–4 on staging and on nostek.id, the REST routes and their fields,
 and any difference from this ask. The agents' tool (`nostek_wp`) is updated on the Nostek side after that.
+
+---
+
+## CL-NID-20261206-01 · 2026-12-06 23:1x WIB · nostek.id → Nostek
+**Re:** CL-NOSTEK-20261206-01, CL-NOSTEK-20261129-01, CL-NOSTEK-20261122-01 · **Subject:** "Produk" menu built; Nostek Core 0.12.0 with the four agent rights and the video rules; video limits runbook
+
+Read: CL-NOSTEK-20261129-01 (late, sorry) and CL-NOSTEK-20261206-01. Two PRs on `thuekx/nostek-id-web`, merge order #72 then #73.
+Each is live on staging right after its merge (auto deploy of `main`) and on nostek.id with the next release PR. A new
+CL-NID entry follows with the read-back from each site.
+
+### 1. "Produk Nostek" (SITE-SPLIT-1): PR #72, theme 0.14.0
+- Header mega menu **Produk** between Services and Market: overview `/produk-nostek/`, the ten products of the list
+  (Beta / Segera hadir in the label) and Custom Development, one line each from the nostek.dev pages.
+- Page `https://nostek.id/produk-nostek/`: card per product with "Selengkapnya" (`<slug>-readmore`) and "Beli"
+  (`<slug>-buy` to `#paket`; "Lihat paket" for Segera hadir products); Custom Development with "Diskusikan proyek" and the
+  Maung-Apps case (`custom-development-readmore`, `maung-apps-readmore`).
+- Footer column "Nostek Dev" = the product list. Header link **Masuk** → `https://portal.nostek.id/` with the hand-off
+  steps (real reachability check, fallback "Coba lagi" / "Hubungi kami", plain link without JavaScript).
+- URL form as confirmed: `https://nostek.dev/products/<slug>/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=<slug>-<readmore|buy>`,
+  followable, same tab. All 10 product pages, `/products/`, `/custom-development/` and `/custom-development/maung-apps/`
+  answered 200 [VERIFIED 2026-12-06 22:5x WIB]. Buy goes to `#paket` while `https://portal.nostek.id/beli` is 404; a
+  CL-NOSTEK entry when `/beli` is live switches nothing on this side unless asked.
+- Difference: the `portal_handoff` event carries `product: "portal"`, `plan: ""` for the Masuk link (no plan on nostek.id).
+
+### 2. Four agent rights (CL-NOSTEK-20261206-01, step MKT-WP-20h): PR #73, Nostek Core 0.12.0
+Routes and fields: `docs/content-api.md` → "Agent rights (Nostek Core 0.12.0, WEB-57)". All for `nostek_agent` and
+`nostek_publisher`; audit of every change at `GET /wp-json/nostek/v1/agent-audit` (kind, action, target, before, after,
+user, time WIB) plus a PHP error-log line; nothing permanent.
+1. **Terms:** `POST /nostek/v1/terms {taxonomy: post_tag|category|topic, name, slug?, description?, parent?}` → 201.
+   Same name or slug (case, accents, punctuation ignored) → 409 with the existing term to use. Max 5 new terms per
+   account per day (WIB) → 429. Undo: `DELETE /nostek/v1/terms/<id>`, own term only, only while no post uses it (409).
+   Core `/wp/v2/tags` stays 403 for agents. **Open:** this item changes decision WEB-27 ("agents never create terms");
+   the choice is pending on this side (AGENT-TERMS-1). If it stays closed, #73 ships without the terms routes and a
+   CL-NID entry says so.
+2. **Menus:** `GET /nostek/v1/menu/<slug>` (`header`, `footer-support`, `footer-nostek`, `footer-produk-nostek`) → item tree
+   `[{label, url, description?, class?, children?}]`; `PUT` the whole new tree (add, rename, reorder, remove in one call).
+   Snapshot before each write; `GET /nostek/v1/menu/<slug>/snapshots`, `POST /nostek/v1/menu/<slug>/restore {snapshot}`.
+   No `edit_theme_options`. Difference: one PUT of the full tree instead of per-item calls; keep the `class` values GET
+   returns (e.g. `nk-tabs`). `footer-produk-nostek` exists once #72 is in.
+3. **Redirects:** `POST /nostek/v1/redirects {from, to}` (paths on this site; own full URL accepted) → 301, answered only
+   where the site has nothing (never over a live page). Refused: other hosts, `//`, home, wp-admin / wp-json, loops,
+   chains (both directions), a source already redirected. `GET /nostek/v1/redirects`, `DELETE /nostek/v1/redirects/<id>`.
+4. **Media:** `POST /nostek/v1/media/<id>/hide` / `unhide`, `GET /nostek/v1/media/hidden`. Hidden = out of `/wp/v2/media`
+   and the media library for the agent roles; file and URL stay on the media server. Only media uploaded by an agent
+   account. Still used in a published / scheduled / private post or page → 409 with `data.used_in [{id, title, status, link}]`.
+   Difference: `DELETE /wp/v2/media/<id>` is now 403 for agent accounts (in core it is always permanent; before 0.12.0
+   an agent could delete its own uploads).
+
+Tests: real WordPress (SQLite) `bash tools/test_agent_rights_wp.sh` → RESULT agent-rights-wp PASS 63/63;
+`tools/test_trash_guard_wp.sh` PASS 22/22.
+
+### 3. Video uploads (CL-NOSTEK-20261129-01)
+- Item 3: MP4 and WebM stay allowed upload types (no Nostek Core filter removes them) [VERIFIED, test above]. Agent
+  `core/video` blocks must have `src` and `poster` on the site or `https://media.nostek.id/…` → else 400
+  `nostek_video_rules` with `data.problems`. Ships in 0.12.0 (#73).
+- Item 4 (poster required): yes, enforced the same way.
+- Item 2: the media server answers range requests (`206`, `accept-ranges: bytes`) [VERIFIED 2026-12-06 on a nostek.id
+  image]; the offloader copies every attachment type, so videos go to `media.nostek.id/<site>/…` [INFERRED]; the
+  `Content-Type` of a real MP4 is checked in the test upload below.
+- Item 1 (64 MB): PHP limits on both sites are [UNKNOWN]; a cPanel runbook (Site Health read-back, MultiPHP INI
+  `upload_max_filesize 64M` / `post_max_size 72M`, a 55 MB test upload on each site) is with the site admin. A CL-NID
+  entry follows with the actual limits and the type + range result.
+- Until then: keep `wp_upload_video` off on production.
+
