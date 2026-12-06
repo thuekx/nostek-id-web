@@ -300,6 +300,8 @@ function nostek_core_render_progress( $attrs ) {
 
 /**
  * Conic-gradient donut with a legend; shares are computed from the values.
+ * The title sits above the chart (WEB-55): a long title never fits inside the
+ * ring, above all on a phone.
  *
  * @param array $attrs Block attributes.
  * @return string
@@ -335,11 +337,11 @@ function nostek_core_render_donut( $attrs ) {
 	$title = (string) ( $attrs['title'] ?? '' );
 	$note  = (string) ( $attrs['note'] ?? '' );
 	return sprintf(
-		'<figure %1$s><div class="nk-donut__ring" style="background:conic-gradient(%2$s)" role="img" aria-label="%3$s"><span>%4$s</span></div><ul class="nk-donut__legend">%5$s</ul>%6$s</figure>',
+		'<figure %1$s>%4$s<div class="nk-donut__ring" style="background:conic-gradient(%2$s)" role="img" aria-label="%3$s"></div><ul class="nk-donut__legend">%5$s</ul>%6$s</figure>',
 		get_block_wrapper_attributes( array( 'class' => 'nk-donut' ) ),
 		esc_attr( implode( ', ', $stops ) ),
-		esc_attr( $title ),
-		esc_html( $title ),
+		esc_attr( '' !== $title ? $title : __( 'Donut chart', 'nostek-core' ) ),
+		'' !== $title ? '<p class="nk-donut__title">' . esc_html( $title ) . '</p>' : '',
 		$legend,
 		'' !== $note ? '<figcaption>' . esc_html( $note ) . '</figcaption>' : ''
 	);

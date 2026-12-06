@@ -72,10 +72,15 @@ Each slide is a **Cover** block. In the editor: **Tambah slide** button, arrows 
 ## Donut / pie chart (`nostek/donut`)
 
 Shares are computed from the numbers (they do not have to add up to 100). Colours follow the order teal, red, mustard, teal-dark, blue, green.
+The title is shown as a heading above the chart (not inside the ring), so it can be a full sentence; on a phone the ring sits above the legend. Keep legend labels short (up to about 30 characters).
 
 ```html
 <!-- wp:nostek/donut {"title":"Pembaca per topik","items":[{"label":"Networking","value":38},{"label":"AI","value":18}],"note":"Sumber: data internal, Okt 2026."} /-->
 ```
+
+### Check the HTML before saving
+
+Every opening `<div>`, `<figure>`, `<details>`, `<ul>`/`<ol>` needs its closing tag. A missing `</div>` (for example at the end of a card group) used to pull the right side panel, "Baca Juga" and the comments into the article column; the theme now closes it off (WEB-55), but the card then runs to the end of the article. Count opening and closing tags before saving.
 
 ## Accordion and toggle (core Details + style)
 
