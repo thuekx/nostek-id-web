@@ -930,6 +930,15 @@ h2.nk-script-title {
 	font-size: 0.6em;
 	vertical-align: middle;
 }
+/* WEB-55: a long trail wraps to two lines on a phone; the script face needs
+ * more line height there or the second line runs into the first. */
+@media (max-width: 600px) {
+	.nostek-breadcrumb.is-style-ribbon {
+		padding-inline: 1.6rem;
+		font-size: 1.25rem;
+		line-height: 1.4;
+	}
+}
 @media (max-width: 781px) {
 	.is-style-title-3d,
 	.wp-block-post-title.is-style-title-3d {
@@ -1110,6 +1119,20 @@ footer .nk-footer-links .wp-block-navigation-item__content:hover {
 }
 .nk-mega .is-menu-open .nk-tabs .wp-block-navigation-submenu__toggle {
 	display: none;
+}
+/* WEB-55: dark mode phone menu, section titles and Market group titles
+ * were dark teal / dark red on the dark paper. */
+:root[data-mode="dark"] .nk-mega .is-menu-open .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+	color: var(--nk-glow);
+}
+:root[data-mode="dark"] .nk-mega .is-menu-open .wp-block-navigation__container > .wp-block-navigation-item {
+	border-bottom-color: var(--nk-rule);
+}
+:root[data-mode="dark"] .nk-mega .is-menu-open .wp-block-navigation__submenu-container {
+	background-color: transparent !important;
+}
+:root[data-mode="dark"] .nk-mega .is-menu-open .nk-tabs > .wp-block-navigation__submenu-container > .has-child > .wp-block-navigation-item__content {
+	color: #f0644a;
 }
 
 /* ---------- WEB-24: desktop mega menu opens on click ----------

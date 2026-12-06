@@ -6,7 +6,18 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-Nothing yet.
+### WEB-55 readable on phone and desktop, light and dark (theme 0.13.4, Nostek Core 0.11.1)
+
+- Donut chart: the title is a heading above the chart instead of text squeezed into the ring (it ran out of the ring on desktop and over the legend on a phone, where the ring itself shrank to a dot). The ring keeps 150 to 210 px and sits above the legend when the box is narrow; long legend labels wrap.
+- Dark mode: cards (frame, stamp), tab panels, donut, progress bar, toggle, checkerboard tiles and the torn paper band kept a cream face with light text (unreadable). They now use the dark surface (or dark text on the light band); the TV jadul body stays dark; inactive tabs and captions get a lighter grey; phone menu section titles are light instead of dark teal.
+- Breadcrumb ribbon on a phone: a trail that wraps to two lines gets more line height (the lines ran into each other).
+- Broken article HTML: when a post's saved HTML misses a closing tag (the Game Boy 1989 article misses one `</div>`), the theme closes it inside the post content, so the right side panel, "Baca Juga" and the comments stay where they belong. The article itself is best fixed too (close the "Opini editorial Nostek" card before "Pertanyaan yang sering muncul").
+- New check: `bash tools/test_readability_wp.sh` (every element, 390 / 1366 / 1920 px, light and dark: no overlap, no clipped or off-screen text, contrast at least 3:1, donut not collapsed, broken markup contained). RESULT readability-wp PASS 25/25 (main: FAIL 10/25).
+
+After the production deploy (nostek.id):
+- [ ] `/membaca-angka-jutaan-serangan-siber-indonesia/` on a phone: donut ring visible above the legend, title above the chart.
+- [ ] `/game-boy-1989-teknologi-layu-retro-tech-modern-twist/` on desktop: Artikel terkait + Nostek Services on the right of the article, Baca Juga full width under it.
+- [ ] Dark mode (moon icon): `/kementerian-umkm-aftech-pembukuan-digital-usaha-kecil/` card and donut readable; home "Services & Market" band readable.
 
 ## Released 2026-11-30 (release PR #68)
 

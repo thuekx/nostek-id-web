@@ -15,6 +15,17 @@
 	--nk-mus: var(--wp--preset--color--mustard);
 	--nk-fringe: #f6f2ea;
 	--nk-display: var(--wp--preset--font-family--display);
+	/* Face of boxed elements (cards, tabs, donut, toggles, bars) and the text
+	 * colour on an ink-filled area. Dark mode swaps both (WEB-55): the ink turns
+	 * light there, so a cream face would carry light text and be unreadable. */
+	--nk-face: var(--nk-cream);
+	--nk-on-ink: var(--nk-cream);
+	--nk-muted: #6b675f;
+}
+:root[data-mode="dark"] {
+	--nk-face: var(--nk-surface, #34312c);
+	--nk-on-ink: #22201d;
+	--nk-muted: #b9b3a6;
 }
 
 /* ---------- Torn paper edge (group style "Pita tepi sobek", footer top) ---------- */
@@ -31,7 +42,12 @@
 	background-color: var(--nk-ink);
 }
 .is-style-torn:not(.has-text-color) {
-	color: var(--nk-cream);
+	color: var(--nk-on-ink);
+}
+/* Dark mode turns the ink band light: its headings take the band's dark text
+ * instead of the page's glow heading colour (WEB-55). */
+:root[data-mode="dark"] .is-style-torn:not(.has-text-color) :where(h1, h2, h3, h4, h5, h6, .is-style-kicker):not(.has-text-color, .is-style-frame *, .is-style-card-frame *, .is-style-card-stamp *, .has-background *) {
+	color: inherit;
 }
 .is-style-torn :where(h1, h2, h3, h4, p, li, a):not(.has-text-color) {
 	color: inherit;
@@ -82,7 +98,7 @@
 	height: 100%;
 }
 .is-style-card-frame {
-	background: var(--nk-cream);
+	background: var(--nk-face);
 	border: 3px double var(--nk-ink);
 }
 .is-style-card-teal {
@@ -93,7 +109,7 @@
 	color: inherit;
 }
 .is-style-card-stamp {
-	background: var(--nk-cream);
+	background: var(--nk-face);
 	border: 2px solid var(--nk-ink);
 	box-shadow: 7px 7px 0 var(--nk-red);
 }
@@ -182,7 +198,7 @@
 
 /* ---------- Toggle (details style with a switch) ---------- */
 .wp-block-details.is-style-toggle {
-	background: var(--nk-cream);
+	background: var(--nk-face);
 	border: 2px solid var(--nk-ink);
 	margin-block: 0 0.7rem !important;
 }
@@ -214,7 +230,7 @@
 }
 .wp-block-details.is-style-toggle[open] summary {
 	background: var(--nk-ink);
-	color: var(--nk-cream);
+	color: var(--nk-on-ink);
 }
 .wp-block-details.is-style-toggle[open] summary::after {
 	background: radial-gradient(circle at 31px 50%, var(--nk-cream) 0 8px, transparent 9px) var(--nk-teal);
@@ -436,7 +452,8 @@
 :is(.wp-block-embed, .wp-block-video).is-style-tv {
 	position: relative;
 	padding: 16px 16px 40px;
-	background: var(--nk-ink);
+	/* The TV body stays dark in dark mode too, so its cream caption reads (WEB-55). */
+	background: #2f2f2d;
 	border-radius: 14px;
 }
 :is(.wp-block-embed, .wp-block-video).is-style-tv :is(.wp-block-embed__wrapper, video) {
@@ -486,7 +503,7 @@
 	border: 2px solid var(--nk-ink);
 	border-bottom: none;
 	background: var(--nk-paper-2);
-	color: #6b675f;
+	color: var(--nk-muted);
 	font-family: var(--nk-display);
 	font-size: 1rem;
 	font-weight: 700;
@@ -497,13 +514,13 @@
 }
 .nk-tabs__tab.is-on {
 	top: 2px;
-	background: var(--nk-cream);
+	background: var(--nk-face);
 	color: var(--nk-red);
 }
 .nk-tabs__panel {
 	padding: 1.4rem 1.5rem;
 	border: 2px solid var(--nk-ink);
-	background: var(--nk-cream);
+	background: var(--nk-face);
 }
 .nk-tabs__panel > :first-child {
 	margin-top: 0;
@@ -526,7 +543,7 @@
 	height: 20px;
 	padding: 2px;
 	border: 2px solid var(--nk-ink);
-	background: var(--nk-cream);
+	background: var(--nk-face);
 }
 .nk-pbar__fill {
 	height: 100%;
@@ -534,39 +551,60 @@
 }
 
 /* ---------- Nostek Donut Chart ---------- */
+/* WEB-55: the title is a heading above the chart (nostek-core 0.11.1), the
+ * ring is an empty hole, and the box wraps (flex) by its own width, so a
+ * narrow article column or a phone puts the chart above the legend instead
+ * of squeezing or collapsing the ring. */
 .nk-donut {
-	display: grid;
-	grid-template-columns: minmax(160px, 240px) 1fr;
-	gap: 2rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.2rem 2rem;
 	align-items: center;
 	margin-inline: 0;
 	padding: 1.6rem;
 	border: 3px double var(--nk-ink);
-	background: var(--nk-cream);
+	background: var(--nk-face);
+	color: var(--nk-ink);
+}
+.nk-donut__title {
+	flex: 1 1 100%;
+	margin: 0;
+	padding-bottom: 0.5rem;
+	border-bottom: 2px solid var(--nk-ink);
+	font-family: var(--nk-display);
+	font-size: 1.15rem;
+	font-weight: 800;
+	line-height: 1.2;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	overflow-wrap: anywhere;
 }
 .nk-donut__ring {
 	position: relative;
+	flex: 0 1 210px;
+	min-width: 150px;
+	max-width: 210px;
+	margin-inline: auto;
 	aspect-ratio: 1;
 	border: 3px solid var(--nk-ink);
 	border-radius: 50%;
+	box-sizing: border-box;
 }
-.nk-donut__ring span {
+.nk-donut__ring::after {
+	content: "";
 	position: absolute;
-	inset: 24%;
-	display: grid;
-	place-items: center;
-	padding: 0.4rem;
+	inset: 26%;
 	border: 3px solid var(--nk-ink);
 	border-radius: 50%;
-	background: var(--nk-cream);
-	font-family: var(--nk-display);
-	font-size: 1.05rem;
-	font-weight: 800;
-	line-height: 1.05;
-	text-align: center;
-	text-transform: uppercase;
+	background: var(--nk-face);
+}
+/* Markup from nostek-core 0.11.0 and older kept the title inside the ring. */
+.nk-donut__ring span {
+	display: none;
 }
 .nk-donut__legend {
+	flex: 999 1 260px;
+	min-width: 0;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -575,29 +613,38 @@
 	display: flex;
 	align-items: center;
 	gap: 0.7rem;
-	padding: 0.35rem 0;
+	padding: 0.4rem 0;
 	border-bottom: 1px dotted #a29d93;
 	font-family: var(--nk-display);
-	font-size: 1.1rem;
+	font-size: 1.05rem;
 	font-weight: 700;
+	line-height: 1.25;
 	text-transform: uppercase;
 }
 .nk-donut__legend i {
+	flex: none;
 	width: 18px;
 	height: 18px;
 	border: 2px solid var(--nk-ink);
 }
+.nk-donut__legend span {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
 .nk-donut__legend b {
+	flex: none;
 	margin-left: auto;
+	padding-left: 0.5rem;
+	white-space: nowrap;
 }
 .nk-donut figcaption {
-	grid-column: 1 / -1;
+	flex: 1 1 100%;
 	margin: 0;
-	color: #6b675f;
+	color: var(--nk-muted);
 	font-size: 0.8rem;
 	font-style: italic;
 }
-
 /* ---------- Blog checkerboard (Query Loop pattern) ---------- */
 .nk-checker .wp-block-post-template {
 	display: grid;
@@ -645,7 +692,7 @@
 .nk-checker li:nth-child(4n + 4) .wp-block-post-featured-image {
 	order: 2;
 }
-.nk-checker li:nth-child(4n + 1) .nk-checker__text { background: var(--nk-cream); }
+.nk-checker li:nth-child(4n + 1) .nk-checker__text { background: var(--nk-face); }
 .nk-checker li:nth-child(4n + 2) .nk-checker__text { background: var(--nk-teal-d); color: var(--nk-cream); }
 .nk-checker li:nth-child(4n + 3) .nk-checker__text { background: var(--nk-red); color: var(--nk-cream); }
 .nk-checker li:nth-child(4n + 4) .nk-checker__text { background: var(--nk-paper-2); }
@@ -669,12 +716,5 @@
 	}
 	.nk-checker li:nth-child(even) .wp-block-post-featured-image {
 		order: 2;
-	}
-	.nk-donut {
-		grid-template-columns: 1fr;
-	}
-	.nk-donut__ring {
-		max-width: 240px;
-		margin-inline: auto;
 	}
 }
