@@ -6,7 +6,20 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-Nothing yet.
+### WEB-56 "Produk" menu to nostek.dev, "Masuk" link to the portal (SITE-SPLIT-1, theme 0.14.0)
+
+- Header: new mega menu **Produk** between Services and Market: overview "Produk Nostek" (`/produk-nostek/`), the ten Nostek products (Beta / Segera hadir in the label) and Custom Development, each with its one-line text from nostek.dev. Links follow the link contract of CL-NOSTEK-20261122-01: `https://nostek.dev/products/<slug>/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=<slug>-readmore`, followable (no `nofollow`), same tab. Canonical Indonesian form without `/id/` (CL-NOSTEK-20261206-01).
+- New page `/produk-nostek/` (site/pages.json): one card per product with "Selengkapnya" and "Beli" (`<slug>-buy`, to `#paket` on nostek.dev; "Lihat paket" for products marked Segera hadir), plus Custom Development ("Diskusikan proyek") with the Maung-Apps case. Created by Site setup (new page only; nothing existing is changed).
+- Footer column "Nostek Dev": now the product list, from the new Navigation menu `footer-produk-nostek` (Site setup creates it; theme links are the fallback). The old menu `footer-nostek-dev` (Portal, Knowledge Base, Service Desk, Console) is no longer shown; it stays in the database untouched, the `/nostek-dev/...` pages stay.
+- Header: **Masuk** link to `https://portal.nostek.id/` with the portal hand-off (`assets/js/portal.js`): three short steps, a real reachability check of the portal (no-cors, no cookies, 2.5 s timeout), then the portal opens; when it does not answer, "Portal sedang tidak bisa dihubungi" with "Coba lagi" and "Hubungi kami" (`/support/request/`). A plain link without JavaScript, on middle-click or Ctrl/Cmd-click. Event `portal_handoff` only when analytics consent is given.
+- Buy links go to the product page `#paket`, not to `portal.nostek.id/beli` (still 404 on 2026-12-06); a later CL-NOSTEK entry says when `/beli` is live.
+- New check: `bash tools/test_produk_nostek_wp.sh` (1920 / 1366 / 1024 / 390 px, light and dark: header fits, menu order and links, mega menu on screen, phone menu, footer column with and without the menu, page cards and buttons, Masuk with the portal up and down).
+
+After the staging deploy, then after the production deploy:
+- [ ] Actions → Site setup, dry run then apply: `PLAN create page 'produk-nostek'` and `PLAN create menu 'footer-produk-nostek'`, nothing else.
+- [ ] Header "Produk" opens the menu; a product link opens nostek.dev with the UTM parameters.
+- [ ] Footer "Nostek Dev" lists the products; `/produk-nostek/` = 200.
+- [ ] "Masuk" opens portal.nostek.id after the short steps.
 
 ## Released 2026-12-06 (release PR #71)
 
