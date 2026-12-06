@@ -6,6 +6,10 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+Nothing yet.
+
+## Released 2026-12-06 (release PR #71)
+
 ### WEB-55 readable on phone and desktop, light and dark (theme 0.13.4, Nostek Core 0.11.1)
 
 - Donut chart: the title is a heading above the chart instead of text squeezed into the ring (it ran out of the ring on desktop and over the legend on a phone, where the ring itself shrank to a dot). The ring keeps 150 to 210 px and sits above the legend when the box is narrow; long legend labels wrap.
@@ -15,9 +19,11 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 - New check: `bash tools/test_readability_wp.sh` (every element, 390 / 1366 / 1920 px, light and dark: no overlap, no clipped or off-screen text, contrast at least 3:1, donut not collapsed, broken markup contained). RESULT readability-wp PASS 25/25 (main: FAIL 10/25).
 
 After the production deploy (nostek.id):
-- [ ] `/membaca-angka-jutaan-serangan-siber-indonesia/` on a phone: donut ring visible above the legend, title above the chart.
-- [ ] `/game-boy-1989-teknologi-layu-retro-tech-modern-twist/` on desktop: Artikel terkait + Nostek Services on the right of the article, Baca Juga full width under it.
-- [ ] Dark mode (moon icon): `/kementerian-umkm-aftech-pembukuan-digital-usaha-kecil/` card and donut readable; home "Services & Market" band readable.
+- [x] `/membaca-angka-jutaan-serangan-siber-indonesia/` on a phone: donut ring visible above the legend, title above the chart.
+- [x] `/game-boy-1989-teknologi-layu-retro-tech-modern-twist/` on desktop: Artikel terkait + Nostek Services on the right of the article, Baca Juga full width under it.
+- [x] Dark mode (moon icon): `/kementerian-umkm-aftech-pembukuan-digital-usaha-kecil/` card and donut readable; home "Services & Market" band readable.
+
+[VERIFIED 2026-12-06 21:0x WIB] nostek.id serves theme 0.13.4 (production Deploy success); donut renders the title above the chart; Game Boy article right panel beside the article, comments below it; overlap / clipping / contrast audit at 390 / 1366 / 1920 px, light and dark: 0 findings on the donut articles, Game Boy, Photography, Network & Infrastructure and home (home slider slides off-screen by design).
 
 ## Released 2026-11-30 (release PR #68)
 
