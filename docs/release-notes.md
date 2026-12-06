@@ -6,7 +6,20 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-Nothing yet.
+### WEB-57 agent rights: terms, menus, redirects, media; video rules (Nostek Core 0.12.0)
+
+Request CL-NOSTEK-20261206-01 (four rights) and CL-NOSTEK-20261129-01 items 3–4 (video). Routes and fields: [content-api.md](content-api.md#agent-rights-nostek-core-0120-web-57).
+- Terms: agents create tags, categories and Topics through `POST /nostek/v1/terms` (same-name check, max 5 per account per day); remove only their own unused terms. Core `/wp/v2/tags` stays closed.
+- Menus: `GET/PUT /nostek/v1/menu/<slug>` for the header (`nk-menu-header`, new class on the header Navigation block) and footer menus, with snapshots and restore. The first write creates a Navigation menu in the database; the header then renders from it (same links, checked).
+- Redirects: `/nostek/v1/redirects`, 301 on the same site only, no chains or loops, never over a live page.
+- Media: hide / unhide instead of delete; refused while used in live content. `DELETE /wp/v2/media/<id>` (always permanent in core) is now 403 for agent accounts.
+- Video: agent `core/video` blocks must play from the site or `media.nostek.id` and carry a poster.
+- Audit of all of the above: `GET /nostek/v1/agent-audit` + PHP error-log lines.
+- New check: `bash tools/test_agent_rights_wp.sh` → RESULT agent-rights-wp PASS 63/63; `tools/test_trash_guard_wp.sh` still PASS 22/22.
+
+After the staging deploy, then after the production deploy:
+- [ ] `GET /wp-json/nostek/v1/menu/header` as an agent = 200 with `source: "theme"` (unless the header was edited in the Site Editor: then `nk-menu-header` is missing and the answer is 404; reset the Header template part first).
+- [ ] `GET /wp-json/nostek/v1/agent-audit` = 200 `[]`.
 
 ## Released 2026-12-06 (release PR #71)
 
