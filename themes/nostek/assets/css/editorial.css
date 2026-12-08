@@ -1796,8 +1796,7 @@ footer .nk-footer-links .wp-block-navigation-item__content:hover {
 	font-weight: 800;
 }
 
-/* SITE-SPLIT-1: "Masuk" link to the Nostek portal (assets/js/portal.js) and
-   the "Produk Nostek" page cards. */
+/* SITE-SPLIT-1: "Masuk" link to the Nostek portal (assets/js/portal.js). */
 .nk-tools {
 	position: relative;
 }
@@ -1883,41 +1882,5 @@ footer .nk-footer-links .wp-block-navigation-item__content:hover {
 		overflow: hidden;
 		clip: rect(0 0 0 0);
 		white-space: nowrap;
-	}
-}
-.nk-produk-grid {
-	gap: var(--wp--preset--spacing--40, 1.5rem);
-}
-.nk-produk-card {
-	display: flex;
-	flex-direction: column;
-	padding: 1.25rem;
-	border: 2px solid var(--nk-rule);
-	background: var(--nk-surface);
-}
-.nk-produk-card > .wp-block-heading {
-	margin-top: 0;
-}
-.nk-produk-card > .wp-block-buttons {
-	margin-top: auto;
-}
-/* "Produk" mega menu: 11 product tiles in three columns of four rows, so the
-   panel stays as tall as the other menus. */
-@media (min-width: 782px) {
-	.nk-mega .nk-produk > .wp-block-navigation__submenu-container {
-		grid-template-columns: 1.15fr 1fr 1fr 1fr;
-		--nk-rows: 4 !important;
-	}
-	.nk-mega .nk-produk > .wp-block-navigation__submenu-container > .wp-block-navigation-item:first-child {
-		grid-column: 1;
-	}
-	.nk-mega .nk-produk > .wp-block-navigation__submenu-container > .wp-block-navigation-item:not(:first-child) {
-		grid-column: auto;
-	}
-	.nk-mega .nk-produk .wp-block-navigation-item:not(:first-child) .wp-block-navigation-item__description {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		overflow: hidden;
 	}
 }

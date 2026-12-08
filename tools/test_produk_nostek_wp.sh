@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# SITE-SPLIT-1 end-to-end check: the "Produk" mega menu, the "Nostek Dev" footer
-# column, the /produk-nostek/ page and the "Masuk" portal hand-off, on a
+# SITE-SPLIT-1 end-to-end check: the "Nostek Dev" tab in the Services mega menu,
+# the "Nostek Dev" footer column and the "Masuk" portal hand-off, on a
 # throwaway WordPress (SQLite, PHP built-in server) with the nostek theme +
 # Nostek Core and headless Chromium (Playwright). Not part of CI (downloads
 # ~40 MB); run by hand after changing the header, footer or portal.js:
@@ -47,20 +47,17 @@ echo "WordPress $(wp core version), theme $(wp theme get nostek --field=version)
 python3 - "$REPO/site/pages.json" "$WORK" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
-page = next(p for p in d["pages"] if p["slug"] == "produk-nostek")
-open(sys.argv[2] + "/page.html", "w").write(page["content"])
 m = next(m for m in d["menus"] if m["slug"] == "footer-produk-nostek")
 links = [json.dumps({"label": i["label"], "url": i["url"], "kind": "custom", "isTopLevelLink": True}, ensure_ascii=False) for i in m["items"]]
 open(sys.argv[2] + "/menu.html", "w").write("\n".join(f"<!-- wp:navigation-link {l} /-->" for l in links))
 PY
-PAGE=$(wp post create "$WORK/page.html" --post_type=page --post_name=produk-nostek --post_title="Produk Nostek" --post_status=publish --porcelain)
 php -S "127.0.0.1:${PORT}" >/dev/null 2>&1 &
 SRV=$!
 sleep 1
 # First run without the footer menu (theme fallback links), then with it.
 FALLBACK_HTML="$(curl -s "$H/")"
 MENU=$(wp post create "$WORK/menu.html" --post_type=wp_navigation --post_name=footer-produk-nostek --post_title="Footer Produk Nostek" --post_status=publish --porcelain)
-echo "page=$PAGE menu=$MENU"
+echo "menu=$MENU"
 
 NODE_PATH="$(npm root -g 2>/dev/null || true)" H="$H" FALLBACK_HTML="$FALLBACK_HTML" SHOT_DIR="${SHOT_DIR:-}" node - <<'JS'
 const { chromium } = require('playwright');
@@ -98,43 +95,48 @@ const UTM = /^https:\/\/nostek\.dev\/[a-z0-9\/-]*\?utm_source=nostek\.id&utm_med
 			return res;
 		}));
 
-		// Produk menu: order and links.
-		check(`${tag} Produk menu: after Services, before Market, 12 links, UTM, followable`, await p.evaluate((re) => {
+		// Services menu: tabs Layanan + Nostek Dev, no separate Produk item.
+		check(`${tag} Services menu: tabs Layanan + Nostek Dev (11 links, UTM, followable), no Produk / Nostek AI item`, await p.evaluate((re) => {
 			const res = []; const top = [...document.querySelectorAll('ul.nk-mega > li > .wp-block-navigation-item__content')].map((a) => a.textContent.trim());
-			const i = top.indexOf('Produk');
-			if (i < 0 || top[i - 1] !== 'Services' || !(top[i + 1] || '').startsWith('Market')) res.push(`top: ${top.join(' | ')}`);
-			const li = document.querySelector('.nk-mega li.nk-produk');
-			const links = li ? [...li.querySelectorAll('.wp-block-navigation__submenu-container a')] : [];
-			if (links.length !== 12) res.push(`links ${links.length}`);
-			for (const a of links.slice(1)) { if (!new RegExp(re).test(a.href)) res.push(`bad url ${a.href}`); if (/nofollow/.test(a.rel)) res.push(`nofollow ${a.href}`); }
+			if (top.some((t) => t.startsWith('Produk'))) res.push(`top: ${top.join(' | ')}`);
+			const svc = [...document.querySelectorAll('ul.nk-mega > li.has-child')].find((li) => li.querySelector(':scope > .wp-block-navigation-item__content .wp-block-navigation-item__label').textContent.trim() === 'Services');
+			if (!svc) return ['no Services menu'];
+			const tabs = [...svc.querySelectorAll(':scope > .wp-block-navigation__submenu-container > li.has-child > .wp-block-navigation-item__content .wp-block-navigation-item__label')].map((a) => a.textContent.trim());
+			if (tabs.join('|') !== 'Layanan|Nostek Dev') res.push(`tabs: ${tabs.join(' | ')}`);
+			if ([...svc.querySelectorAll('a')].some((a) => /nostek-ai/.test(a.getAttribute('href')))) res.push('still links /services/nostek-ai/');
+			const dev = [...svc.querySelectorAll(':scope > .wp-block-navigation__submenu-container > li.has-child')].find((li) => li.querySelector(':scope > .wp-block-navigation-item__content .wp-block-navigation-item__label').textContent.trim() === 'Nostek Dev');
+			const links = dev ? [...dev.querySelectorAll(':scope > .wp-block-navigation__submenu-container > li > a')] : [];
+			if (links.length !== 11) res.push(`Nostek Dev links ${links.length}`);
+			for (const a of links) { if (!new RegExp(re).test(a.href)) res.push(`bad url ${a.href}`); if (/nofollow/.test(a.rel)) res.push(`nofollow ${a.href}`); }
 			return res;
 		}, UTM.source));
 
 		if (w >= 1024) {
-			// Open the mega menu (click, as on the site) and check it is on screen.
-			await p.click('.nk-mega li.nk-produk > button.wp-block-navigation-submenu__toggle, .nk-mega li.nk-produk > .wp-block-navigation-item__content');
+			// Open Services (click, as on the site), pick the Nostek Dev tab, check the tiles are on screen.
+			const svcSel = 'ul.nk-mega > li.nk-tabs';
+			await p.click(`${svcSel} > button.wp-block-navigation-submenu__toggle, ${svcSel} > .wp-block-navigation-item__content`);
 			await p.waitForTimeout(400);
-			// The other menus as reference: at 1024 px every panel is a few px wider
-			// than the screen (WEB-19 content-box size); Produk must not be worse.
-			const ref = await p.evaluate(() => { const r = document.querySelector('ul.nk-mega > li.has-child > .wp-block-navigation__submenu-container').getBoundingClientRect(); return Math.max(0, -r.left, r.right - document.documentElement.clientWidth); });
-			check(`${tag} Produk mega menu opens on screen (no wider than Journal, ${Math.round(ref)} px)`, await p.evaluate((ref) => {
-				const box = document.querySelector('.nk-mega li.nk-produk > .wp-block-navigation__submenu-container');
-				if (!box) return ['no submenu'];
-				const r = box.getBoundingClientRect(); const s = getComputedStyle(box); const vw = document.documentElement.clientWidth;
-				const res = [];
-				if (s.visibility === 'hidden' || +s.opacity < 0.5 || r.height < 50) res.push(`not open (vis ${s.visibility}, op ${s.opacity}, h ${Math.round(r.height)})`);
-				if (r.left < -1 - ref || r.right > vw + 1 + ref) res.push(`off-screen ${Math.round(r.left)}-${Math.round(r.right)}`);
-				if (vw >= 1300 && r.bottom > window.innerHeight + 1) res.push(`taller than the screen: bottom ${Math.round(r.bottom)} of ${window.innerHeight}`);
+			const devTab = p.locator(`${svcSel} > .wp-block-navigation__submenu-container > li.has-child > .wp-block-navigation-item__content`, { hasText: 'Nostek Dev' });
+			await devTab.hover();
+			await p.waitForTimeout(400);
+			check(`${tag} Nostek Dev tab opens, 11 tiles on screen`, await p.evaluate((sel) => {
+				const li = [...document.querySelectorAll(`${sel} > .wp-block-navigation__submenu-container > li.has-child`)].find((x) => x.querySelector(':scope > .wp-block-navigation-item__content .wp-block-navigation-item__label').textContent.trim() === 'Nostek Dev');
+				if (!li) return ['no tab'];
+				const box = li.querySelector(':scope > .wp-block-navigation__submenu-container');
+				const vw = document.documentElement.clientWidth, vh = window.innerHeight; const res = [];
+				const tiles = [...box.querySelectorAll(':scope > li')].filter((t) => { const r = t.getBoundingClientRect(); return r.width > 20 && r.height > 20; });
+				if (tiles.length !== 11) res.push(`visible tiles ${tiles.length} (tab open: ${li.classList.contains('is-tab-open')})`);
+				for (const t of tiles) { const r = t.getBoundingClientRect(); if (r.left < -8 || r.right > vw + 8) res.push(`off-screen x ${t.textContent.trim().slice(0, 20)}`); if (vw >= 1300 && r.bottom > vh + 1) res.push(`below the screen ${t.textContent.trim().slice(0, 20)} (${Math.round(r.bottom)})`); }
 				return res;
-			}, ref));
+			}, svcSel));
 			if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/web56-mega-${w}-${mode}.png` });
 			await p.keyboard.press('Escape');
 		} else {
 			await p.click('.wp-block-navigation__responsive-container-open');
 			await p.waitForTimeout(400);
-			check(`${tag} phone menu shows Produk`, await p.evaluate(() => {
-				const a = [...document.querySelectorAll('.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content')].find((e) => e.textContent.trim() === 'Produk');
-				return a && a.getBoundingClientRect().width > 0 ? [] : ['Produk not visible in open phone menu'];
+			check(`${tag} phone menu shows Nostek Dev`, await p.evaluate(() => {
+				const a = [...document.querySelectorAll('.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__label')].find((e) => e.textContent.trim() === 'Nostek Dev');
+				return a && a.getBoundingClientRect().width > 0 ? [] : ['Nostek Dev not visible in open phone menu'];
 			}));
 			if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/web56-phone-menu-${mode}.png` });
 			await p.goto(H + '/', { waitUntil: 'networkidle' });
@@ -153,20 +155,6 @@ const UTM = /^https:\/\/nostek\.dev\/[a-z0-9\/-]*\?utm_source=nostek\.id&utm_med
 			return res;
 		}, UTM.source));
 
-		// The page.
-		await p.goto(H + '/produk-nostek/', { waitUntil: 'networkidle' });
-		await p.evaluate(() => document.querySelectorAll('.nostek-consent').forEach((e) => e.remove()));
-		check(`${tag} /produk-nostek/: 11 cards with buttons, Beli to #paket, nothing off-screen`, await p.evaluate((re) => {
-			const res = []; const vw = document.documentElement.clientWidth;
-			const cards = [...document.querySelectorAll('.nk-produk-card')];
-			if (cards.length !== 11) res.push(`cards ${cards.length}`);
-			for (const c of cards) { const a = [...c.querySelectorAll('.wp-block-button__link')]; if (a.length !== 2) res.push(`buttons ${a.length} in ${c.querySelector('h3').textContent}`);
-				for (const x of a) { if (!new RegExp(re).test(x.href)) res.push(`bad url ${x.href}`); const r = x.getBoundingClientRect(); if (r.right > vw + 1) res.push(`off-screen ${x.textContent}`); } }
-			const buy = [...document.querySelectorAll('.nk-produk-card a')].filter((x) => x.textContent === 'Beli');
-			if (buy.length !== 4 || buy.some((x) => !x.href.endsWith('-buy#paket'))) res.push(`Beli ${buy.length}`);
-			return res;
-		}, UTM.source));
-		if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/web56-page-${w}-${mode}.png`, fullPage: true });
 		await ctx.close();
 	}
 
