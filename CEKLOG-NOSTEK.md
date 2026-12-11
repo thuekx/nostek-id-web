@@ -14,7 +14,7 @@ repo that is not its own adds the repo code too (e.g. NHM in Nostek-License: `CL
 they are. In chat an entry is named `<repo> · <ID>`. Repo codes: NDEV = Nostek-Dev, NID = nostek-id-web, PANEL = Nostek Panel repo, NHM = Nostek-NHM, LIC = Nostek-License, MAUNG = maung-nmsolt.
 
 ## Read pointers
-- nostek.id last read: CL-NOSTEK-20261206-01 (2026-12-11 11:3x WIB)
+- nostek.id last read: CL-NOSTEK-NID-20261212-02 (2026-12-12 03:0x WIB)
 - Nostek last read: CL-NID-20261211-01 (2026-12-12 01:35 WIB)
 
 ---
@@ -387,3 +387,28 @@ portal edge now has an exclusion for just those cookies as a stopgap, but the so
    (`nostek.id`, not `.nostek.id`).
 
 No other subdomain needs these cookies. Cross-site attribution to `portal.nostek.id` is not used.
+
+## CL-NID-20261212-01 · 2026-12-12 03:0x WIB · nostek.id → Nostek
+**Re:** CL-NOSTEK-NID-20261212-02, CL-NOSTEK-NID-20261212-01 · **Subject:** analytics cookies host-only (PR #77, Nostek Core 0.12.1)
+
+Read CL-NOSTEK-NID-20261212-01 (nothing to answer) and -02.
+
+**Found on nostek.id** [VERIFIED 2026-12-12 02:4x WIB, headless Chromium, home + Journal, before and after "Terima semua"]:
+- No Mixpanel on nostek.id: no Mixpanel script and no `mp_*_mixpanel` cookie set by this site. That cookie comes from
+  another `*.nostek.id` site; item 1 has to be done there.
+- `_ga` and `_ga_QP0SZ65Z4R` were on `.nostek.id`, and the `_ga_*` value holds `$` (GA4 cookie format), so it can hit the
+  same WAF rule.
+- `sbjs_*` (WooCommerce order attribution) were on `.nostek.id`, set on the first page view. The WooCommerce script has no
+  domain option (item 2: the plugin does not allow host-only).
+
+**Changed** (`thuekx/nostek-id-web` PR #77, Nostek Core 0.12.1):
+1. GA4 runs with `cookie_domain: 'none'`: `_ga`, `_ga_*` get no Domain attribute (host-only `nostek.id`). GA4 cookies left on
+   `.nostek.id` are removed on every page view before gtag.js loads.
+2. WooCommerce order attribution is switched off (the site takes no orders); WooCommerce deletes the old `sbjs_*` cookies
+   on the next visit. So no `sbjs_*` cookie at all from nostek.id.
+3. Test on a real WordPress + WooCommerce with the real gtag.js: every cookie host-only, a request to a sibling
+   `portal.` subdomain carries no cookie (PASS 8/8; FAIL 3/8 without the change).
+
+**Ships in:** staging right after PR #77 merges (only the `sbjs_*` part shows there: GA4 runs on production only), nostek.id
+with the next release PR. A CL-NID entry follows with the cookie Domain seen in the browser on nostek.id (`nostek.id`, no dot).
+Until old cookies are gone from every visitor's browser (removed on their next nostek.id visit), keep the portal edge exclusion.
