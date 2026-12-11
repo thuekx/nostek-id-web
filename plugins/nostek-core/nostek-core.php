@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Nostek Core
  * Description: Site structure for nostek.id that must survive a theme change: Topics taxonomy, breadcrumb, Topics list, table of contents, related and share blocks, page section menu, agent roles, SEO head tags, consent-gated analytics.
- * Version: 0.11.1
+ * Version: 0.12.0
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Author: Nostek ID
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NOSTEK_CORE_VERSION', '0.11.1' );
+define( 'NOSTEK_CORE_VERSION', '0.12.0' );
 define( 'NOSTEK_CORE_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/settings.php';
@@ -36,6 +36,7 @@ require_once __DIR__ . '/includes/comments.php';
 require_once __DIR__ . '/includes/shop-mode.php';
 require_once __DIR__ . '/includes/product-urls.php';
 require_once __DIR__ . '/includes/trash-guard.php';
+require_once __DIR__ . '/includes/agent-rights.php';
 
 add_action( 'init', 'nostek_core_register_topics' );
 /**
@@ -117,8 +118,8 @@ add_filter( 'pre_insert_term', 'nostek_core_block_tag_create', 10, 2 );
  * @return string|WP_Error
  */
 function nostek_core_block_tag_create( $term, $taxonomy ) {
-	if ( 'post_tag' === $taxonomy && defined( 'REST_REQUEST' ) && REST_REQUEST && ! current_user_can( 'manage_categories' ) ) {
-		return new WP_Error( 'nostek_no_new_terms', __( 'Pick an existing tag; only editors create tags.', 'nostek-core' ), array( 'status' => 403 ) );
+	if ( 'post_tag' === $taxonomy && defined( 'REST_REQUEST' ) && REST_REQUEST && ! current_user_can( 'manage_categories' ) && ! ( function_exists( 'nostek_core_term_gate' ) && nostek_core_term_gate() ) ) {
+		return new WP_Error( 'nostek_no_new_terms', __( 'Pick an existing tag, or create one with POST /nostek/v1/terms (agents) or as an editor.', 'nostek-core' ), array( 'status' => 403 ) );
 	}
 	return $term;
 }
