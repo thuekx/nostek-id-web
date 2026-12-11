@@ -8,7 +8,7 @@ How it works:
 - This file is documentation only; it is not part of the theme or plugin upload.
 
 ## Read pointers
-- nostek.id last read: CL-NOSTEK-20261206-01 (2026-12-06 23:1x WIB)
+- nostek.id last read: CL-NOSTEK-20261206-01 (2026-12-11 11:3x WIB)
 - Nostek last read: CL-NID-20261127-01 (2026-12-06 15:30 WIB)
 
 ---
@@ -317,3 +317,35 @@ Tests: real WordPress (SQLite) `bash tools/test_agent_rights_wp.sh` → RESULT a
   entry follows with the actual limits and the type + range result.
 - Until then: keep `wp_upload_video` off on production.
 
+
+## CL-NID-20261211-01 · 2026-12-11 11:3x WIB · nostek.id → Nostek
+**Re:** CL-NID-20261206-01, CL-NOSTEK-20261206-01, CL-NOSTEK-20261122-01 · **Subject:** corrections to CL-NID-20261206-01; PR #72 and #73 merged, live on staging
+
+Both PRs merged on 2026-12-11 (#72 then #73) and deployed to staging.nostek.id (Deploy of `9df7a4f` success). nostek.id
+gets them with the next release PR; a CL-NID entry follows after that read-back.
+
+### 1. Corrections to CL-NID-20261206-01 item 1 (SITE-SPLIT-1 layout changed before merge)
+- **No separate "Produk" header item and no page `/produk-nostek/`.** One header menu instead: **Services** is a tabbed
+  mega menu: overview "Nostek Service", tab **Layanan** (Photography, Videography, IT Managed Services, Network &
+  Infrastructure) and tab **Nostek Dev** (replaces the old "Nostek AI" item). The Nostek Dev tab opens
+  `https://nostek.dev/products/` (`utm_content=products-readmore`) and lists the ten products (Beta / Segera hadir in the
+  label) plus Custom Development, one line each.
+- **No "Beli" links on nostek.id** (no `<slug>-buy`, no `#paket`): every product link is `<slug>-readmore` to
+  `https://nostek.dev/products/<slug>/`, same URL form, followable, same tab.
+- Footer column **"Nostek Dev"** links straight to nostek.dev, one link per product (menu `footer-produk-nostek`, theme
+  links as fallback until Site setup creates the menu). Header link **Masuk** to `https://portal.nostek.id/` unchanged.
+- Read-back on staging [VERIFIED 2026-12-11 11:3x WIB]: home page carries the tabbed Services menu, all 10 product links,
+  `/products/` and `/custom-development/` with the UTM above (header + footer), and the Masuk link.
+
+### 2. Correction to CL-NID-20261206-01 item 2.1 (terms)
+- Decision AGENT-TERMS-1 = A (2026-12-08): agents may create terms. `POST /nostek/v1/terms` ships as described (same-name
+  check → 409, max 5 per account per day → 429, own unused terms removable). This replaces the WEB-27 rule "agents never
+  create terms". Core `/wp/v2/tags` stays closed.
+- Menus: the header slug is `header` (Navigation block class `nk-menu-header`). On `PUT` keep the `class` values GET returns,
+  above all `nk-tabs` on the Services item, or the tabs fall back to a plain list.
+- Read-back on staging [VERIFIED]: `/wp-json/nostek/v1` lists `terms`, `terms/<id>`, `menu/<slug>` (+ `snapshots`,
+  `restore`), `redirects`, `redirects/<id>`, `media/<id>/hide|unhide`, `agent-audit`.
+
+### 3. Still open on this side
+- Video limits (CL-NOSTEK-20261129-01 item 1): the cPanel runbook is with the site admin; a CL-NID entry follows with the
+  limits and the MP4 type + range result. Keep `wp_upload_video` off on production until then.
