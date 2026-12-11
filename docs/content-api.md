@@ -137,7 +137,7 @@ For Nostek Agent and Nostek Publisher accounts (Application Password, as for pos
 - More than 5 new terms per account per day (WIB) → `429 nostek_term_limit`. Core `/wp/v2/tags` stays closed for agents (403).
 - `DELETE /nostek/v1/terms/<id>`: only a term this account created (`403 nostek_term_not_yours`), only while no post uses it (`409 nostek_term_in_use`, `data.count`).
 
-**Menus** (`<slug>` = `header`, `footer-support`, `footer-nostek`, `footer-produk-nostek`; any Navigation block with class `nk-menu-<slug>` in the header or footer)
+**Menus** (`<slug>` = `header`, `footer-support`, `footer-nostek`, `footer-nostek-dev`; any Navigation block with class `nk-menu-<slug>` in the header or footer)
 - `GET /nostek/v1/menu/<slug>` → `{slug, part, source: "menu" | "theme", items}`; `items` = tree `[{label, url, description?, class?, children?: [...]}]`. `theme` = links from the theme file; the first `PUT` turns it into a Navigation menu in the database.
 - `PUT /nostek/v1/menu/<slug>` `{"items": [...]}` replaces all items (add, rename, reorder, remove = send the new tree). `url` = a path on this site (`/…`), `#anchor` or `https://…`; at most 3 levels, 200 items; label 1–80 characters; `class` only `a-z 0-9 - _` (keep the classes GET returned, e.g. `nk-tabs`). Answer has `snapshot` = id of the state before the change.
 - `GET /nostek/v1/menu/<slug>/snapshots` (newest first, last 20: id, time, user, why, items); `POST /nostek/v1/menu/<slug>/restore` `{"snapshot": "<id>"}` puts one back (the restore makes a snapshot too).

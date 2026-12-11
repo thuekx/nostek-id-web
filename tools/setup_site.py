@@ -21,7 +21,10 @@ Footer menus listed under "menus" are created as Navigation menus
 existing menu keeps its items, order and labels; the only change made to it is
 adding a link marked "add_if_missing": true whose URL is not in the menu yet
 (placed after the link listed before it in the spec, else at the end), so new
-pages such as the Cookie Policy reach menus created earlier.
+pages such as the Cookie Policy reach menus created earlier. A menu with
+"replaces_items" (the link URLs it was first created with) gets its links
+replaced by the spec's items only while its links are still exactly those URLs
+in that order; a menu edited since then is left alone with a WARN.
 Standard library only.
 
 Credentials come from the environment, never from argv. The user must be an
@@ -76,6 +79,9 @@ def load_spec(path):
             raise Fail(f"every menu needs a slug, a title and items: {m.get('slug')}")
         if not all(i.get("label") and i.get("url") for i in m["items"]):
             raise Fail(f"menu '{m['slug']}': every item needs a label and a url")
+        old = m.get("replaces_items")
+        if old is not None and not (isinstance(old, list) and old and all(isinstance(u, str) and u for u in old)):
+            raise Fail(f"menu '{m['slug']}': replaces_items must be a list of link URLs")
     for key in TERMS:
         for t in spec.get(key, []):
             if not all(t.get(f) for f in ("slug", "name")):
@@ -172,7 +178,25 @@ def ensure_menus(wp, spec, apply):
         if found:
             # Edited in the Site Editor: only links marked add_if_missing are added.
             mid = found[0]["id"]
-            content, added = add_missing_links(found[0]["content"]["raw"], m["items"])
+            raw = found[0]["content"]["raw"]
+            if m.get("replaces_items"):
+                urls = [json.loads(a).get("url") for a in LINK_RE.findall(raw)]
+                want = [i["url"] for i in m["items"]]
+                if urls == want:
+                    print(f"SKIP menu '{m['slug']}' exists (id={mid}, {found[0]['status']}), links up to date")
+                    continue
+                if urls != m["replaces_items"]:
+                    print(f"WARN menu '{m['slug']}' id={mid} was edited by hand; links not replaced, "
+                          f"edit them in Appearance > Editor > Navigation: {', '.join(want)}")
+                    continue
+                changes += 1
+                if not apply:
+                    print(f"PLAN replace links of menu '{m['slug']}' id={mid}: {', '.join(i['label'] for i in m['items'])}")
+                    continue
+                wp.call("POST", f"navigation/{mid}", body={"content": menu_content(m["items"])})
+                print(f"PASS replace links of menu '{m['slug']}' id={mid}: {', '.join(i['label'] for i in m['items'])}")
+                continue
+            content, added = add_missing_links(raw, m["items"])
             if not added:
                 print(f"SKIP menu '{m['slug']}' exists (id={mid}, {found[0]['status']})")
                 continue

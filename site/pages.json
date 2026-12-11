@@ -836,52 +836,30 @@
       ]
     },
     {
-      "slug": "footer-produk-nostek",
-      "title": "Footer Produk Nostek",
+      "slug": "footer-nostek-dev",
+      "title": "Footer Nostek Dev",
+      "replaces_items": [
+        "/nostek-dev/portal/",
+        "/nostek-dev/knowledge-base/",
+        "/nostek-dev/service-desk/",
+        "/nostek-dev/console/"
+      ],
       "items": [
         {
-          "label": "Nostek Control Center",
-          "url": "https://nostek.dev/products/control-center/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=control-center-readmore"
+          "label": "Nostek Portal",
+          "url": "https://portal.nostek.id/"
         },
         {
-          "label": "Nostek Digital Crew",
-          "url": "https://nostek.dev/products/digital-crew/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=digital-crew-readmore"
+          "label": "Nostek Console",
+          "url": "https://console.nostek.dev/"
         },
         {
-          "label": "Nostek NMSOLT",
-          "url": "https://nostek.dev/products/nmsolt/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=nmsolt-readmore"
+          "label": "Knowledge Base",
+          "url": "https://kb.nostek.dev/"
         },
         {
-          "label": "Nostek Mail · Beta",
-          "url": "https://nostek.dev/products/mail/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=mail-readmore"
-        },
-        {
-          "label": "Nostek Connect · Segera hadir",
-          "url": "https://nostek.dev/products/connect/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=connect-readmore"
-        },
-        {
-          "label": "Nostek Service Desk · Segera hadir",
-          "url": "https://nostek.dev/products/service-desk/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=service-desk-readmore"
-        },
-        {
-          "label": "Nostek Security · Segera hadir",
-          "url": "https://nostek.dev/products/security/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=security-readmore"
-        },
-        {
-          "label": "Nostek Managed Monitoring · Segera hadir",
-          "url": "https://nostek.dev/products/managed-monitoring/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=managed-monitoring-readmore"
-        },
-        {
-          "label": "Nostek Panel · Segera hadir",
-          "url": "https://nostek.dev/products/nostek-panel/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=nostek-panel-readmore"
-        },
-        {
-          "label": "Nostek Host Manager · Segera hadir",
-          "url": "https://nostek.dev/products/host-manager/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=host-manager-readmore"
-        },
-        {
-          "label": "Custom Development",
-          "url": "https://nostek.dev/custom-development/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=custom-development-readmore"
+          "label": "Service Desk · Segera hadir",
+          "url": "https://nostek.dev/products/service-desk/"
         }
       ]
     }
