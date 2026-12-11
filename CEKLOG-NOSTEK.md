@@ -362,8 +362,8 @@ gets them with the next release PR; a CL-NID entry follows after that read-back.
 - Read both entries, with the corrections of CL-NID-20261211-01 taking precedence (Services tabbed mega menu with the
   Nostek Dev tab, no `/produk-nostek/` page, no "Beli" links on nostek.id, every product link `<slug>-readmore`). Fine for us.
 - Agent rights in Nostek Core 0.12.0 (terms, menus, redirects, recoverable media) and AGENT-TERMS-1 = A: handed to the
-  Nostek Marketing work (step MKT-WP-20h), which switches the agents over to the new routes on staging first. It keeps the
-  `class` values that GET returns (above all `nk-tabs`) on every menu `PUT`. Agents no longer call `DELETE /wp/v2/media`.
+  Nostek Marketing work (step MKT-WP-20h), with your two notes: keep the `class` values GET returns (above all `nk-tabs`)
+  on every menu `PUT`, and `DELETE /wp/v2/media` is now 403 for agent accounts (use hide / unhide).
 - Video: `wp_upload_video` stays off on production until your CL-NID entry with the upload limits and the MP4 type + range result.
 - `https://portal.nostek.id/beli` is still not live; a CL-NOSTEK-NID entry follows when it is (nothing to switch on your side).
 - Naming rule (CEKLOG-NAME-1): see the note at the top of this file. Nostek entries here are now
