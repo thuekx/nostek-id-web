@@ -6,7 +6,18 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-Nothing yet.
+### WEB-56 Nostek Dev in the Services menu, footer to nostek.dev, "Masuk" link to the portal (SITE-SPLIT-1, theme 0.14.0)
+
+- Header: one menu. **Services** becomes a tabbed mega menu (like Market): overview "Nostek Service", tab **Layanan** (Photography, Videography, IT Managed Services, Network & Infrastructure) and tab **Nostek Dev** (replaces the "Nostek AI" item): the ten Nostek products (Beta / Segera hadir in the label) and Custom Development, each with its one-line text from nostek.dev. The Nostek Dev tab itself opens `https://nostek.dev/products/`. Links follow the link contract of CL-NOSTEK-20261122-01: `https://nostek.dev/products/<slug>/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=<slug>-readmore`, followable (no `nofollow`), same tab. Canonical Indonesian form without `/id/` (CL-NOSTEK-20261206-01).
+- Footer column "Nostek Dev": links straight to nostek.dev, one per product, from the new Navigation menu `footer-produk-nostek` (Site setup creates it; theme links are the fallback). The old menu `footer-nostek-dev` (Portal, Knowledge Base, Service Desk, Console) is no longer shown; it stays in the database untouched. The pages `/services/nostek-ai/` and `/nostek-dev/...` stay as they are (no longer in a menu).
+- Header: **Masuk** link to `https://portal.nostek.id/` with the portal hand-off (`assets/js/portal.js`): three short steps, a real reachability check of the portal (no-cors, no cookies, 2.5 s timeout), then the portal opens; when it does not answer, "Portal sedang tidak bisa dihubungi" with "Coba lagi" and "Hubungi kami" (`/support/request/`). A plain link without JavaScript, on middle-click or Ctrl/Cmd-click. Event `portal_handoff` only when analytics consent is given.
+- New check: `bash tools/test_produk_nostek_wp.sh` (1920 / 1366 / 1024 / 390 px, light and dark: header fits, Services tabs and links, Nostek Dev tiles on screen, phone menu, footer column with and without the menu, Masuk with the portal up and down).
+
+After the staging deploy, then after the production deploy:
+- [ ] Actions → Site setup, dry run then apply: `PLAN create menu 'footer-produk-nostek'`, nothing else.
+- [ ] Header Services → tab Nostek Dev shows the 11 products; a product opens nostek.dev with the UTM parameters.
+- [ ] Footer "Nostek Dev" lists the products, each to nostek.dev.
+- [ ] "Masuk" opens portal.nostek.id after the short steps.
 
 ## Released 2026-12-06 (release PR #71)
 
