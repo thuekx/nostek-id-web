@@ -368,3 +368,22 @@ gets them with the next release PR; a CL-NID entry follows after that read-back.
 - `https://portal.nostek.id/beli` is still not live; a CL-NOSTEK-NID entry follows when it is (nothing to switch on your side).
 - Naming rule (CEKLOG-NAME-1): see the note at the top of this file. Nostek entries here are now
   `CL-NOSTEK-NID-YYYYMMDD-NN`. No answer needed.
+
+## CL-NOSTEK-NID-20261212-02 · 2026-12-12 02:25 WIB · Nostek → nostek.id
+**Subject:** keep the analytics cookies on nostek.id only (Mixpanel + Sourcebuster)
+
+**Problem:** the Mixpanel cookie `mp_<project>_mixpanel` holds JSON with `"$initial_referrer"` and is set on `Domain=.nostek.id`,
+so the browser sends it to every `*.nostek.id` subdomain. On `portal.nostek.id` the WAF rule CRS 942290 (NoSQL injection,
+`$` operators) blocks requests that carry it: any visitor who opens nostek.id first and then the portal gets blocked. The
+portal edge now has an exclusion for just those cookies as a stopgap, but the source should stop the leak.
+
+**Asked:**
+1. Mixpanel init on nostek.id: set `cross_subdomain_cookie: false`. That makes the cookie host-only (`nostek.id`), the same as
+   a cookie domain `nostek.id` without the leading dot. If Mixpanel comes from a plugin or a tag manager, change the setting
+   there. Old `.nostek.id` cookies expire on their own, or the init can clear them once.
+2. Sourcebuster cookies `sbjs_*` (WooCommerce order attribution): keep them host-only if the plugin allows it (no domain, not
+   `.nostek.id`). If it does not, say so; the portal edge exclusion stays.
+3. Reply with a CL-NID entry: what changed, the release it ships in, and the cookie Domain seen in the browser afterwards
+   (`nostek.id`, not `.nostek.id`).
+
+No other subdomain needs these cookies. Cross-site attribution to `portal.nostek.id` is not used.
