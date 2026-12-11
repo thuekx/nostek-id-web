@@ -6,17 +6,17 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-### WEB-56 Nostek Dev in the Services menu, footer to nostek.dev, "Masuk" link to the portal (SITE-SPLIT-1, theme 0.14.0)
+### WEB-56 + WEB-58 Nostek Dev in the Services menu, footer Nostek Dev links fixed, "Masuk" link to the portal (SITE-SPLIT-1, theme 0.14.1)
 
 - Header: one menu. **Services** becomes a tabbed mega menu (like Market): overview "Nostek Service", tab **Layanan** (Photography, Videography, IT Managed Services, Network & Infrastructure) and tab **Nostek Dev** (replaces the "Nostek AI" item): the ten Nostek products (Beta / Segera hadir in the label) and Custom Development, each with its one-line text from nostek.dev. The Nostek Dev tab itself opens `https://nostek.dev/products/`. Links follow the link contract of CL-NOSTEK-20261122-01: `https://nostek.dev/products/<slug>/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=<slug>-readmore`, followable (no `nofollow`), same tab. Canonical Indonesian form without `/id/` (CL-NOSTEK-20261206-01).
-- Footer column "Nostek Dev": links straight to nostek.dev, one per product, from the new Navigation menu `footer-produk-nostek` (Site setup creates it; theme links are the fallback). The old menu `footer-nostek-dev` (Portal, Knowledge Base, Service Desk, Console) is no longer shown; it stays in the database untouched. The pages `/services/nostek-ai/` and `/nostek-dev/...` stay as they are (no longer in a menu).
+- Footer column "Nostek Dev" (WEB-58, theme 0.14.1): the existing menu `footer-nostek-dev` stays, with corrected links: Nostek Portal → `https://portal.nostek.id/`, Nostek Console → `https://console.nostek.dev/`, Knowledge Base → `https://kb.nostek.dev/`, Service Desk · Segera hadir → `https://nostek.dev/products/service-desk/` (no Service Desk site yet). Site setup replaces the links of that menu only while it still holds the four old `/nostek-dev/...` links (new `"replaces_items"` in `site/pages.json`); a menu edited by hand gets a WARN and stays as it is. The pages `/services/nostek-ai/` and `/nostek-dev/...` stay as they are (no longer in a menu).
 - Header: **Masuk** link to `https://portal.nostek.id/` with the portal hand-off (`assets/js/portal.js`): three short steps, a real reachability check of the portal (no-cors, no cookies, 2.5 s timeout), then the portal opens; when it does not answer, "Portal sedang tidak bisa dihubungi" with "Coba lagi" and "Hubungi kami" (`/support/request/`). A plain link without JavaScript, on middle-click or Ctrl/Cmd-click. Event `portal_handoff` only when analytics consent is given.
-- New check: `bash tools/test_produk_nostek_wp.sh` (1920 / 1366 / 1024 / 390 px, light and dark: header fits, Services tabs and links, Nostek Dev tiles on screen, phone menu, footer column with and without the menu, Masuk with the portal up and down).
+- New check: `bash tools/test_produk_nostek_wp.sh` (1920 / 1366 / 1024 / 390 px, light and dark: header fits, Services tabs and links, Nostek Dev tiles on screen, phone menu, footer column with and without the menu, Masuk with the portal up and down); `python3 tools/test_menu_replace.py` (menu link replace: dry run, apply, up to date, hand-edited, missing).
 
 After the staging deploy, then after the production deploy:
-- [ ] Actions → Site setup, dry run then apply: `PLAN create menu 'footer-produk-nostek'`, nothing else.
+- [ ] Actions → Site setup, dry run then apply: `PLAN replace links of menu 'footer-nostek-dev' …: Nostek Portal, Nostek Console, Knowledge Base, Service Desk · Segera hadir`, nothing else (a WARN instead means the menu was edited by hand: set the four links in Appearance → Editor → Navigation).
 - [ ] Header Services → tab Nostek Dev shows the 11 products; a product opens nostek.dev with the UTM parameters.
-- [ ] Footer "Nostek Dev" lists the products, each to nostek.dev.
+- [ ] Footer "Nostek Dev" lists Nostek Portal, Nostek Console, Knowledge Base, Service Desk · Segera hadir, each to its new address.
 - [ ] "Masuk" opens portal.nostek.id after the short steps.
 
 ### WEB-57 agent rights: terms, menus, redirects, media; video rules (Nostek Core 0.12.0)

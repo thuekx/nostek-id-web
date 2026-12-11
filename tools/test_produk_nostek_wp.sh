@@ -47,7 +47,7 @@ echo "WordPress $(wp core version), theme $(wp theme get nostek --field=version)
 python3 - "$REPO/site/pages.json" "$WORK" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
-m = next(m for m in d["menus"] if m["slug"] == "footer-produk-nostek")
+m = next(m for m in d["menus"] if m["slug"] == "footer-nostek-dev")
 links = [json.dumps({"label": i["label"], "url": i["url"], "kind": "custom", "isTopLevelLink": True}, ensure_ascii=False) for i in m["items"]]
 open(sys.argv[2] + "/menu.html", "w").write("\n".join(f"<!-- wp:navigation-link {l} /-->" for l in links))
 PY
@@ -56,7 +56,7 @@ SRV=$!
 sleep 1
 # First run without the footer menu (theme fallback links), then with it.
 FALLBACK_HTML="$(curl -s "$H/")"
-MENU=$(wp post create "$WORK/menu.html" --post_type=wp_navigation --post_name=footer-produk-nostek --post_title="Footer Produk Nostek" --post_status=publish --porcelain)
+MENU=$(wp post create "$WORK/menu.html" --post_type=wp_navigation --post_name=footer-nostek-dev --post_title="Footer Nostek Dev" --post_status=publish --porcelain)
 echo "menu=$MENU"
 
 NODE_PATH="$(npm root -g 2>/dev/null || true)" H="$H" FALLBACK_HTML="$FALLBACK_HTML" SHOT_DIR="${SHOT_DIR:-}" node - <<'JS'
@@ -68,9 +68,10 @@ const UTM = /^https:\/\/nostek\.dev\/[a-z0-9\/-]*\?utm_source=nostek\.id&utm_med
 	let ok = 0, n = 0;
 	const check = (label, problems) => { n++; if (!problems.length) { ok++; console.log('ok   ' + label); } else { console.log('FAIL ' + label); for (const p of problems.slice(0, 12)) console.log('       ' + p); } };
 
-	// Footer fallback (no menu yet) already lists the products.
-	const fb = (process.env.FALLBACK_HTML.match(/nk-menu-footer-produk-nostek[\s\S]*?<\/nav>/) || [''])[0];
-	check('footer fallback (theme links) lists 11 entries', (fb.match(/nostek\.dev\//g) || []).length === 11 ? [] : [`found ${(fb.match(/nostek\.dev\//g) || []).length}`]);
+	// Footer "Nostek Dev": Portal, Console, Knowledge Base, Service Desk (coming soon); theme fallback before the menu exists.
+	const FOOT = [['Nostek Portal', 'https://portal.nostek.id/'], ['Nostek Console', 'https://console.nostek.dev/'], ['Knowledge Base', 'https://kb.nostek.dev/'], ['Service Desk · Segera hadir', 'https://nostek.dev/products/service-desk/']];
+	const fb = (process.env.FALLBACK_HTML.match(/nk-menu-footer-nostek-dev[\s\S]*?<\/nav>/) || [''])[0];
+	check('footer fallback (theme links) = the 4 Nostek Dev links', FOOT.every(([, u]) => fb.includes(`href="${u}"`)) && (fb.match(/href="/g) || []).length === 4 ? [] : [fb.slice(0, 300)]);
 
 	for (const [w, h] of [[1920, 1080], [1366, 768], [1024, 768], [390, 844]]) for (const mode of ['light', 'dark']) {
 		const ctx = await b.newContext({ viewport: { width: w, height: h } });
@@ -144,16 +145,15 @@ const UTM = /^https:\/\/nostek\.dev\/[a-z0-9\/-]*\?utm_source=nostek\.id&utm_med
 		}
 
 		// Footer column from the wp_navigation menu.
-		check(`${tag} footer "Nostek Dev" column: 11 product links`, await p.evaluate((re) => {
-			const nav = document.querySelector('.nk-menu-footer-produk-nostek');
+		check(`${tag} footer "Nostek Dev" column: Portal, Console, Knowledge Base, Service Desk`, await p.evaluate((foot) => {
+			const nav = document.querySelector('.nk-menu-footer-nostek-dev');
 			if (!nav) return ['no footer nav'];
-			const a = [...nav.querySelectorAll('a')]; const res = [];
-			if (a.length !== 11) res.push(`links ${a.length}`);
-			for (const x of a) if (!new RegExp(re).test(x.href)) res.push(`bad url ${x.href}`);
+			const a = [...nav.querySelectorAll('a')].map((x) => [x.textContent.trim(), x.href]);
+			const res = JSON.stringify(a) === JSON.stringify(foot) ? [] : [`links ${JSON.stringify(a)}`];
 			const head = nav.closest('.wp-block-column').querySelector('h2');
 			if (!head || head.textContent.trim() !== 'Nostek Dev') res.push('heading');
 			return res;
-		}, UTM.source));
+		}, FOOT));
 
 		await ctx.close();
 	}
