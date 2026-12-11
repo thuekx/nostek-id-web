@@ -70,6 +70,16 @@ function nostek_enqueue_styles() {
 		);
 	}
 	wp_enqueue_script(
+		'nostek-portal',
+		get_template_directory_uri() . '/assets/js/portal.js',
+		array(),
+		NOSTEK_THEME_VERSION,
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+	wp_enqueue_script(
 		'nostek-motion',
 		get_template_directory_uri() . '/assets/js/motion.js',
 		array(),
