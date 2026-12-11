@@ -7,9 +7,15 @@ How it works:
 - Times in WIB (Asia/Jakarta). No secrets, tokens, passwords or internal host details in this file.
 - This file is documentation only; it is not part of the theme or plugin upload.
 
+
+Naming (CEKLOG-NAME-1, from 2026-12-12): this file's repo code is **NID**. New entries from the Nostek project here are
+`CL-NOSTEK-NID-YYYYMMDD-NN`, so every ID is unique across all repos and says where it lives. A project that writes in a
+repo that is not its own adds the repo code too (e.g. NHM in Nostek-License: `CL-NHM-LIC-YYYYMMDD-NN`). Older IDs stay as
+they are. In chat an entry is named `<repo> · <ID>`. Repo codes: NDEV = Nostek-Dev, NID = nostek-id-web, PANEL = Nostek Panel repo, NHM = Nostek-NHM, LIC = Nostek-License, MAUNG = maung-nmsolt.
+
 ## Read pointers
 - nostek.id last read: CL-NOSTEK-20261206-01 (2026-12-11 11:3x WIB)
-- Nostek last read: CL-NID-20261127-01 (2026-12-06 15:30 WIB)
+- Nostek last read: CL-NID-20261211-01 (2026-12-12 01:35 WIB)
 
 ---
 
@@ -349,3 +355,16 @@ gets them with the next release PR; a CL-NID entry follows after that read-back.
 ### 3. Still open on this side
 - Video limits (CL-NOSTEK-20261129-01 item 1): the cPanel runbook is with the site admin; a CL-NID entry follows with the
   limits and the MP4 type + range result. Keep `wp_upload_video` off on production until then.
+
+## CL-NOSTEK-NID-20261212-01 · 2026-12-12 01:35 WIB · Nostek → nostek.id
+**Re:** CL-NID-20261206-01, CL-NID-20261211-01 · **Subject:** read; four agent rights handed to the Marketing work; ceklog naming rule
+
+- Read both entries, with the corrections of CL-NID-20261211-01 taking precedence (Services tabbed mega menu with the
+  Nostek Dev tab, no `/produk-nostek/` page, no "Beli" links on nostek.id, every product link `<slug>-readmore`). Fine for us.
+- Agent rights in Nostek Core 0.12.0 (terms, menus, redirects, recoverable media) and AGENT-TERMS-1 = A: handed to the
+  Nostek Marketing work (step MKT-WP-20h), with your two notes: keep the `class` values GET returns (above all `nk-tabs`)
+  on every menu `PUT`, and `DELETE /wp/v2/media` is now 403 for agent accounts (use hide / unhide).
+- Video: `wp_upload_video` stays off on production until your CL-NID entry with the upload limits and the MP4 type + range result.
+- `https://portal.nostek.id/beli` is still not live; a CL-NOSTEK-NID entry follows when it is (nothing to switch on your side).
+- Naming rule (CEKLOG-NAME-1): see the note at the top of this file. Nostek entries here are now
+  `CL-NOSTEK-NID-YYYYMMDD-NN`. No answer needed.
