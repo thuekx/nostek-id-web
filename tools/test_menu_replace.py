@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """setup_site.py "replaces_items": an untouched menu gets the new links, a menu
-edited by hand is left alone (WARN), an up-to-date menu is skipped. Runs with a
+replaced earlier or edited by hand only gets its "add_if_missing" links, an
+up-to-date menu is skipped. Runs with a
 fake WordPress REST client; no network."""
 import contextlib
 import io
@@ -55,9 +56,15 @@ check("apply replaces the links", "PASS replace links" in out and wp.posts and w
 check("new links = spec items", [json.loads(a)["url"] for a in setup_site.LINK_RE.findall(new)] == [i["url"] for i in menu["items"]], new)
 wp, out, c = run(new, True)
 check("second run skips (up to date)", "links up to date" in out and c == 0 and not wp.posts, out)
+four = setup_site.menu_content([i for i in menu["items"] if not i.get("add_if_missing")])
+wp, out, c = run(four, True)
+check("menu replaced by WEB-58 (4 links) gets Custom Development added",
+      "PASS add to menu 'footer-nostek-dev' id=7: Custom Development" in out and c == 1 and wp.posts, out)
 edited = old.replace("/nostek-dev/console/", "https://example.org/")
 wp, out, c = run(edited, True)
-check("hand-edited menu left alone with WARN", out.startswith("WARN") and c == 0 and not wp.posts, out)
+kept = wp.posts[0][1]["content"] if wp.posts else ""
+check("hand-edited menu: links kept, only Custom Development added",
+      "https://example.org/" in kept and "/custom-development/" in kept and "replace" not in out, out)
 wp, out, c = run(None, True)
 check("missing menu is created", "PASS create menu 'footer-nostek-dev'" in out and wp.posts[0][0] == "navigation", out)
 print(f"RESULT menu-replace {'PASS' if ok == n else 'FAIL'} {ok}/{n}")

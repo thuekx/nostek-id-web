@@ -69,9 +69,9 @@ const UTM = /^https:\/\/nostek\.dev\/[a-z0-9\/-]*\?utm_source=nostek\.id&utm_med
 	const check = (label, problems) => { n++; if (!problems.length) { ok++; console.log('ok   ' + label); } else { console.log('FAIL ' + label); for (const p of problems.slice(0, 12)) console.log('       ' + p); } };
 
 	// Footer "Nostek Dev": Portal, Console, Knowledge Base, Service Desk (coming soon); theme fallback before the menu exists.
-	const FOOT = [['Nostek Portal', 'https://portal.nostek.id/'], ['Nostek Console', 'https://console.nostek.dev/'], ['Knowledge Base', 'https://kb.nostek.dev/'], ['Service Desk · Segera hadir', 'https://nostek.dev/products/service-desk/']];
+	const FOOT = [['Nostek Portal', 'https://portal.nostek.id/'], ['Nostek Console', 'https://console.nostek.dev/'], ['Knowledge Base', 'https://kb.nostek.dev/'], ['Service Desk · Segera hadir', 'https://nostek.dev/products/service-desk/'], ['Custom Development', 'https://nostek.dev/custom-development/']];
 	const fb = (process.env.FALLBACK_HTML.match(/nk-menu-footer-nostek-dev[\s\S]*?<\/nav>/) || [''])[0];
-	check('footer fallback (theme links) = the 4 Nostek Dev links', FOOT.every(([, u]) => fb.includes(`href="${u}"`)) && (fb.match(/href="/g) || []).length === 4 ? [] : [fb.slice(0, 300)]);
+	check('footer fallback (theme links) = the 5 Nostek Dev links', FOOT.every(([, u]) => fb.includes(`href="${u}"`)) && (fb.match(/href="/g) || []).length === 5 ? [] : [fb.slice(0, 300)]);
 
 	for (const [w, h] of [[1920, 1080], [1366, 768], [1024, 768], [390, 844]]) for (const mode of ['light', 'dark']) {
 		const ctx = await b.newContext({ viewport: { width: w, height: h } });
@@ -145,13 +145,16 @@ const UTM = /^https:\/\/nostek\.dev\/[a-z0-9\/-]*\?utm_source=nostek\.id&utm_med
 		}
 
 		// Footer column from the wp_navigation menu.
-		check(`${tag} footer "Nostek Dev" column: Portal, Console, Knowledge Base, Service Desk`, await p.evaluate((foot) => {
+		check(`${tag} footer "Nostek Dev" column: Portal, Console, Knowledge Base, Service Desk, Custom Development; title links to nostek.dev`, await p.evaluate((foot) => {
 			const nav = document.querySelector('.nk-menu-footer-nostek-dev');
 			if (!nav) return ['no footer nav'];
 			const a = [...nav.querySelectorAll('a')].map((x) => [x.textContent.trim(), x.href]);
 			const res = JSON.stringify(a) === JSON.stringify(foot) ? [] : [`links ${JSON.stringify(a)}`];
 			const head = nav.closest('.wp-block-column').querySelector('h2');
 			if (!head || head.textContent.trim() !== 'Nostek Dev') res.push('heading');
+			const ha = head && head.querySelector('a');
+			if (!ha || ha.href !== 'https://nostek.dev/') res.push(`heading link ${ha && ha.href}`);
+			else if (getComputedStyle(ha).color !== getComputedStyle(head).color) res.push('heading link colour differs from heading');
 			return res;
 		}, FOOT));
 

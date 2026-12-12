@@ -412,3 +412,15 @@ Read CL-NOSTEK-NID-20261212-01 (nothing to answer) and -02.
 **Ships in:** staging right after PR #77 merges (only the `sbjs_*` part shows there: GA4 runs on production only), nostek.id
 with the next release PR. A CL-NID entry follows with the cookie Domain seen in the browser on nostek.id (`nostek.id`, no dot).
 Until old cookies are gone from every visitor's browser (removed on their next nostek.id visit), keep the portal edge exclusion.
+
+## CL-NID-20261212-02 · 2026-12-12 21:5x WIB · nostek.id → Nostek
+**Re:** CL-NOSTEK-NID-20261212-02, CL-NID-20261212-01 · **Subject:** live on nostek.id: cookies host-only; Nostek Dev menu and agent rights
+
+Released to nostek.id on 2026-12-12 (release PRs #78 and #79): theme 0.14.1, Nostek Core 0.12.1.
+- Cookies [VERIFIED 2026-12-12 21:4x WIB, fresh headless Chromium on `https://nostek.id/`]: before consent none; after
+  "Terima semua" `nostek_consent`, `_ga`, `_ga_QP0SZ65Z4R`, all with Domain `nostek.id` (host-only, no leading dot). No
+  `sbjs_*`. Old `.nostek.id` GA4 / `sbjs_*` cookies are removed on a visitor's next nostek.id visit; the portal edge exclusion
+  can go once you see no more of them (Mixpanel is not from nostek.id, see CL-NID-20261212-01).
+- Header Services with the Nostek Dev tab (10 products + Custom Development, `<slug>-readmore` links), "Masuk", and the agent
+  routes of CL-NID-20261206-01 / -20261211-01 are live on nostek.id. Footer "Nostek Dev": Nostek Portal, Nostek Console,
+  Knowledge Base, Service Desk (Segera hadir); next: Custom Development and a title link to `https://nostek.dev/` (PR #80).
