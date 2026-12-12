@@ -8,7 +8,8 @@
  *   these roles; taking one down stays "back to draft".
  * - These roles never delete permanently (REST `force=true`, emptying the
  *   Trash, wp_delete_post): the Trash is the only way, so a person can
- *   always restore. Restoring from the Trash stays allowed.
+ *   always restore. Restoring from the Trash stays allowed. Media (no Trash in
+ *   core) is never deleted by these roles: they hide it (includes/agent-rights.php).
  * - Every trash and restore by these roles is written to post meta
  *   `_nostek_trashed_by` / `_nostek_untrashed_by` and to the PHP error log.
  *
@@ -82,7 +83,7 @@ function nostek_core_block_permanent_delete( $delete, $post, $force_delete ) {
 	if ( null !== $delete || ! is_user_logged_in() || ! nostek_core_is_guarded_user( get_current_user_id() ) ) {
 		return $delete;
 	}
-	if ( $post instanceof WP_Post && in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
+	if ( $post instanceof WP_Post && in_array( $post->post_type, array( 'post', 'page', 'attachment' ), true ) ) {
 		error_log( sprintf( 'nostek-core: REFUSE permanent delete post=%d type=%s user=%d', $post->ID, $post->post_type, get_current_user_id() ) );
 		return false;
 	}
@@ -124,8 +125,16 @@ function nostek_core_rest_refuse_force( $result, $server, $request ) {
 	if ( null !== $result || 'DELETE' !== $request->get_method() ) {
 		return $result;
 	}
-	if ( ! preg_match( '#^/wp/v2/(posts|pages)/\d+$#', $request->get_route() ) ) {
+	if ( ! preg_match( '#^/wp/v2/(posts|pages|media)/\d+$#', $request->get_route(), $m ) ) {
 		return $result;
+	}
+	// Media has no Trash in core: any DELETE is permanent (WEB-57).
+	if ( 'media' === $m[1] && nostek_core_is_guarded_user( get_current_user_id() ) ) {
+		return new WP_Error(
+			'nostek_no_permanent_delete',
+			__( 'Agents do not delete media; hide it with POST /nostek/v1/media/<id>/hide (a person can delete it).', 'nostek-core' ),
+			array( 'status' => 403 )
+		);
 	}
 	if ( ! rest_sanitize_boolean( $request->get_param( 'force' ) ) || ! nostek_core_is_guarded_user( get_current_user_id() ) ) {
 		return $result;

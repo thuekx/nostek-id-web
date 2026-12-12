@@ -6,6 +6,36 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+### WEB-56 + WEB-58 Nostek Dev in the Services menu, footer Nostek Dev links fixed, "Masuk" link to the portal (SITE-SPLIT-1, theme 0.14.1)
+
+- Header: one menu. **Services** becomes a tabbed mega menu (like Market): overview "Nostek Service", tab **Layanan** (Photography, Videography, IT Managed Services, Network & Infrastructure) and tab **Nostek Dev** (replaces the "Nostek AI" item): the ten Nostek products (Beta / Segera hadir in the label) and Custom Development, each with its one-line text from nostek.dev. The Nostek Dev tab itself opens `https://nostek.dev/products/`. Links follow the link contract of CL-NOSTEK-20261122-01: `https://nostek.dev/products/<slug>/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=<slug>-readmore`, followable (no `nofollow`), same tab. Canonical Indonesian form without `/id/` (CL-NOSTEK-20261206-01).
+- Footer column "Nostek Dev" (WEB-58, theme 0.14.1): the existing menu `footer-nostek-dev` stays, with corrected links: Nostek Portal → `https://portal.nostek.id/`, Nostek Console → `https://console.nostek.dev/`, Knowledge Base → `https://kb.nostek.dev/`, Service Desk · Segera hadir → `https://nostek.dev/products/service-desk/` (no Service Desk site yet). Site setup replaces the links of that menu only while it still holds the four old `/nostek-dev/...` links (new `"replaces_items"` in `site/pages.json`); a menu edited by hand gets a WARN and stays as it is. The pages `/services/nostek-ai/` and `/nostek-dev/...` stay as they are (no longer in a menu).
+- Header: **Masuk** link to `https://portal.nostek.id/` with the portal hand-off (`assets/js/portal.js`): three short steps, a real reachability check of the portal (no-cors, no cookies, 2.5 s timeout), then the portal opens; when it does not answer, "Portal sedang tidak bisa dihubungi" with "Coba lagi" and "Hubungi kami" (`/support/request/`). A plain link without JavaScript, on middle-click or Ctrl/Cmd-click. Event `portal_handoff` only when analytics consent is given.
+- New check: `bash tools/test_produk_nostek_wp.sh` (1920 / 1366 / 1024 / 390 px, light and dark: header fits, Services tabs and links, Nostek Dev tiles on screen, phone menu, footer column with and without the menu, Masuk with the portal up and down); `python3 tools/test_menu_replace.py` (menu link replace: dry run, apply, up to date, hand-edited, missing).
+
+After the staging deploy, then after the production deploy:
+- [ ] Actions → Site setup, dry run then apply: `PLAN replace links of menu 'footer-nostek-dev' …: Nostek Portal, Nostek Console, Knowledge Base, Service Desk · Segera hadir`, nothing else (a WARN instead means the menu was edited by hand: set the four links in Appearance → Editor → Navigation).
+- [ ] Header Services → tab Nostek Dev shows the 11 products; a product opens nostek.dev with the UTM parameters.
+- [ ] Footer "Nostek Dev" lists Nostek Portal, Nostek Console, Knowledge Base, Service Desk · Segera hadir, each to its new address.
+- [ ] "Masuk" opens portal.nostek.id after the short steps.
+
+### WEB-57 agent rights: terms, menus, redirects, media; video rules (Nostek Core 0.12.0)
+
+Request CL-NOSTEK-20261206-01 (four rights) and CL-NOSTEK-20261129-01 items 3–4 (video). Routes and fields: [content-api.md](content-api.md#agent-rights-nostek-core-0120-web-57).
+- Terms: agents create tags, categories and Topics through `POST /nostek/v1/terms` (same-name check, max 5 per account per day); remove only their own unused terms. Core `/wp/v2/tags` stays closed.
+- Menus: `GET/PUT /nostek/v1/menu/<slug>` for the header (`nk-menu-header`, new class on the header Navigation block) and footer menus, with snapshots and restore. The first write creates a Navigation menu in the database; the header then renders from it (same links, checked).
+- Redirects: `/nostek/v1/redirects`, 301 on the same site only, no chains or loops, never over a live page.
+- Media: hide / unhide instead of delete; refused while used in live content. `DELETE /wp/v2/media/<id>` (always permanent in core) is now 403 for agent accounts.
+- Video: agent `core/video` blocks must play from the site or `media.nostek.id` and carry a poster.
+- Audit of all of the above: `GET /nostek/v1/agent-audit` + PHP error-log lines.
+- New check: `bash tools/test_agent_rights_wp.sh` → RESULT agent-rights-wp PASS 63/63; `tools/test_trash_guard_wp.sh` still PASS 22/22.
+
+After the staging deploy, then after the production deploy:
+- [ ] `GET /wp-json/nostek/v1/menu/header` as an agent = 200 with `source: "theme"` (unless the header was edited in the Site Editor: then `nk-menu-header` is missing and the answer is 404; reset the Header template part first).
+- [ ] `GET /wp-json/nostek/v1/agent-audit` = 200 `[]`.
+
+## Released 2026-12-06 (release PR #71)
+
 ### WEB-55 readable on phone and desktop, light and dark (theme 0.13.4, Nostek Core 0.11.1)
 
 - Donut chart: the title is a heading above the chart instead of text squeezed into the ring (it ran out of the ring on desktop and over the legend on a phone, where the ring itself shrank to a dot). The ring keeps 150 to 210 px and sits above the legend when the box is narrow; long legend labels wrap.
@@ -15,9 +45,11 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 - New check: `bash tools/test_readability_wp.sh` (every element, 390 / 1366 / 1920 px, light and dark: no overlap, no clipped or off-screen text, contrast at least 3:1, donut not collapsed, broken markup contained). RESULT readability-wp PASS 25/25 (main: FAIL 10/25).
 
 After the production deploy (nostek.id):
-- [ ] `/membaca-angka-jutaan-serangan-siber-indonesia/` on a phone: donut ring visible above the legend, title above the chart.
-- [ ] `/game-boy-1989-teknologi-layu-retro-tech-modern-twist/` on desktop: Artikel terkait + Nostek Services on the right of the article, Baca Juga full width under it.
-- [ ] Dark mode (moon icon): `/kementerian-umkm-aftech-pembukuan-digital-usaha-kecil/` card and donut readable; home "Services & Market" band readable.
+- [x] `/membaca-angka-jutaan-serangan-siber-indonesia/` on a phone: donut ring visible above the legend, title above the chart.
+- [x] `/game-boy-1989-teknologi-layu-retro-tech-modern-twist/` on desktop: Artikel terkait + Nostek Services on the right of the article, Baca Juga full width under it.
+- [x] Dark mode (moon icon): `/kementerian-umkm-aftech-pembukuan-digital-usaha-kecil/` card and donut readable; home "Services & Market" band readable.
+
+[VERIFIED 2026-12-06 21:0x WIB] nostek.id serves theme 0.13.4 (production Deploy success); donut renders the title above the chart; Game Boy article right panel beside the article, comments below it; overlap / clipping / contrast audit at 390 / 1366 / 1920 px, light and dark: 0 findings on the donut articles, Game Boy, Photography, Network & Infrastructure and home (home slider slides off-screen by design).
 
 ## Released 2026-11-30 (release PR #68)
 

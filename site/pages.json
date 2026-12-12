@@ -838,22 +838,28 @@
     {
       "slug": "footer-nostek-dev",
       "title": "Footer Nostek Dev",
+      "replaces_items": [
+        "/nostek-dev/portal/",
+        "/nostek-dev/knowledge-base/",
+        "/nostek-dev/service-desk/",
+        "/nostek-dev/console/"
+      ],
       "items": [
         {
-          "label": "Portal",
-          "url": "/nostek-dev/portal/"
+          "label": "Nostek Portal",
+          "url": "https://portal.nostek.id/"
+        },
+        {
+          "label": "Nostek Console",
+          "url": "https://console.nostek.dev/"
         },
         {
           "label": "Knowledge Base",
-          "url": "/nostek-dev/knowledge-base/"
+          "url": "https://kb.nostek.dev/"
         },
         {
-          "label": "Service Desk",
-          "url": "/nostek-dev/service-desk/"
-        },
-        {
-          "label": "Console",
-          "url": "/nostek-dev/console/"
+          "label": "Service Desk · Segera hadir",
+          "url": "https://nostek.dev/products/service-desk/"
         }
       ]
     }

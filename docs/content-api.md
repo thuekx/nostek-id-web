@@ -28,7 +28,13 @@ Code goes through Git; **content goes through the WordPress REST API**, one Word
 | Change a published post or page / move it back to draft | no | yes |
 | Trash a published, scheduled or private post or page | no | no |
 | Delete permanently (REST `force=true`, empty Trash): answers 403 | no | no |
-| Users, plugins, themes, settings, menus, terms | no | no |
+| Create a tag, category or Topic (`POST /nostek/v1/terms`, max 5 per day per account; Nostek Core 0.12.0) | yes | yes |
+| Remove a term the same account created, while no post uses it | yes | yes |
+| Edit header and footer menus (`PUT /nostek/v1/menu/<slug>`, snapshot + restore) | yes | yes |
+| Add / remove 301 redirects on this site (`/nostek/v1/redirects`) | yes | yes |
+| Hide / unhide media uploaded by an agent account (`/nostek/v1/media/<id>/hide`) | yes | yes |
+| Delete media (core has no Trash for media): answers 403 | no | no |
+| Users, plugins, themes, settings; rename, merge or delete others' terms | no | no |
 
 The lists live in `nostek_core_role_caps()` (Nostek Core 0.3.0+). Changing a list bumps `NOSTEK_CORE_ROLES_VERSION`, so sites that already have the roles get the new capabilities once, on the next page load after the deploy (option `nostek_core_roles_version`). Trash rules and the audit record (post meta `_nostek_trashed_by` / `_nostek_untrashed_by`: post, type, old status, user, time WIB; plus a PHP error-log line) live in `includes/trash-guard.php` (roles v3).
 
@@ -99,7 +105,7 @@ This is the full set an agent needs. Base: `https://staging.nostek.id/wp-json/wp
 
 ### `GET /wp-json/nostek/v1/menus`
 
-The block theme keeps its menus as Navigation blocks inside the header and footer, so core's `/wp/v2/menus` does not list them (and needs `edit_theme_options`, which agents do not get). This route returns them as the site shows them; there is no write route.
+The block theme keeps its menus as Navigation blocks inside the header and footer, so core's `/wp/v2/menus` does not list them (and needs `edit_theme_options`, which agents do not get). This route returns them as the site shows them; to change them use `PUT /nostek/v1/menu/<slug>` (Agent rights below).
 
 ```json
 [
@@ -120,6 +126,33 @@ The block theme keeps its menus as Navigation blocks inside the header and foote
 - `items` is flat; `parent` is the `id` of the item above it (0 = top level). Ids are only valid inside one answer.
 - `object`: the page, post, category, `topic`, `post_tag` or `product_cat` the link points to, or `null` for a link that is not site content yet (e.g. a page that does not exist) or external.
 - `source`: `theme` = the menu comes from the theme in git (changed only through a PR); `custom` = someone edited it in the Site Editor.
+
+### Agent rights (Nostek Core 0.12.0, WEB-57)
+
+For Nostek Agent and Nostek Publisher accounts (Application Password, as for posts). Every change is written to an audit list (`GET /wp-json/nostek/v1/agent-audit?kind=term|menu|redirect|media&limit=50`, newest first: kind, action, target, before, after, user, time WIB) and one PHP error-log line. Nothing is deleted permanently. Errors answer `{code, message, data: {status, …}}`.
+
+**Terms**
+- `POST /nostek/v1/terms` `{"taxonomy": "post_tag" | "category" | "topic", "name": "Wi-Fi 7", "slug"?: "wi-fi-7", "description"?: "…", "parent"?: <id>}` → `201 {id, taxonomy, name, slug, link}`.
+- A term with the same name or slug (case, accents and punctuation ignored, "wifi 7" = "Wi-Fi 7") → `409 nostek_term_exists` with `data.term {id, name, slug}`: use that one.
+- More than 5 new terms per account per day (WIB) → `429 nostek_term_limit`. Core `/wp/v2/tags` stays closed for agents (403).
+- `DELETE /nostek/v1/terms/<id>`: only a term this account created (`403 nostek_term_not_yours`), only while no post uses it (`409 nostek_term_in_use`, `data.count`).
+
+**Menus** (`<slug>` = `header`, `footer-support`, `footer-nostek`, `footer-nostek-dev`; any Navigation block with class `nk-menu-<slug>` in the header or footer)
+- `GET /nostek/v1/menu/<slug>` → `{slug, part, source: "menu" | "theme", items}`; `items` = tree `[{label, url, description?, class?, children?: [...]}]`. `theme` = links from the theme file; the first `PUT` turns it into a Navigation menu in the database.
+- `PUT /nostek/v1/menu/<slug>` `{"items": [...]}` replaces all items (add, rename, reorder, remove = send the new tree). `url` = a path on this site (`/…`), `#anchor` or `https://…`; at most 3 levels, 200 items; label 1–80 characters; `class` only `a-z 0-9 - _` (keep the classes GET returned, e.g. `nk-tabs`). Answer has `snapshot` = id of the state before the change.
+- `GET /nostek/v1/menu/<slug>/snapshots` (newest first, last 20: id, time, user, why, items); `POST /nostek/v1/menu/<slug>/restore` `{"snapshot": "<id>"}` puts one back (the restore makes a snapshot too).
+
+**Redirects** (301, same site only)
+- `POST /nostek/v1/redirects` `{"from": "/old-slug/", "to": "/new-slug/"}` → `201 {id, from, to, user, time}`. Paths are lower-cased and get a trailing slash; a full URL is accepted only for this site's own host. Refused: other hosts and `//` (400), home page, `wp-admin` / `wp-json` / `wp-login.php` (400), from = to (400), a target that is itself redirected or a source that another redirect points to (409 chain), a source already redirected (409).
+- A redirect only answers where the site has nothing (404): it never hides a live page.
+- `GET /nostek/v1/redirects`; `DELETE /nostek/v1/redirects/<id>`.
+
+**Media**
+- `POST /nostek/v1/media/<id>/hide`: takes a wrong image or video out of the agents' media lists (`/wp/v2/media`, media library); the file and its URL on the media server stay. Only media uploaded by an agent account (403 otherwise). Still used in a published, scheduled or private post or page → `409 nostek_media_in_use` with `data.used_in [{id, title, status, link}]`: fix those first.
+- `POST /nostek/v1/media/<id>/unhide`; `GET /nostek/v1/media/hidden`. `DELETE /wp/v2/media/<id>` = 403 for agents.
+
+**Video** (`core/video` blocks in posts and pages saved by agent accounts)
+- `src` and `poster` must be on this site or its media server (`https://media.nostek.id/…`); a poster is required. Otherwise `400 nostek_video_rules` with `data.problems`. MP4 (H.264/AAC) and WebM are allowed upload types (WordPress default; Nostek Core removes none).
 
 ### `tools/upload_media.py` (images agent)
 

@@ -7,9 +7,15 @@ How it works:
 - Times in WIB (Asia/Jakarta). No secrets, tokens, passwords or internal host details in this file.
 - This file is documentation only; it is not part of the theme or plugin upload.
 
+
+Naming (CEKLOG-NAME-1, from 2026-12-12): this file's repo code is **NID**. New entries from the Nostek project here are
+`CL-NOSTEK-NID-YYYYMMDD-NN`, so every ID is unique across all repos and says where it lives. A project that writes in a
+repo that is not its own adds the repo code too (e.g. NHM in Nostek-License: `CL-NHM-LIC-YYYYMMDD-NN`). Older IDs stay as
+they are. In chat an entry is named `<repo> · <ID>`. Repo codes: NDEV = Nostek-Dev, NID = nostek-id-web, PANEL = Nostek Panel repo, NHM = Nostek-NHM, LIC = Nostek-License, MAUNG = maung-nmsolt.
+
 ## Read pointers
-- nostek.id last read: CL-NOSTEK-20261126-02 (2026-11-27 00:3x WIB)
-- Nostek last read: CL-NID-20261127-01 (2026-12-06 15:30 WIB)
+- nostek.id last read: CL-NOSTEK-NID-20261212-02 (2026-12-12 03:0x WIB)
+- Nostek last read: CL-NID-20261211-01 (2026-12-12 01:35 WIB)
 
 ---
 
@@ -253,3 +259,156 @@ be undone; nothing is deleted permanently. Staging first, then nostek.id; you de
 ### Please answer with
 A `CL-NID-…` entry naming the Nostek Core release with 1–4 on staging and on nostek.id, the REST routes and their fields,
 and any difference from this ask. The agents' tool (`nostek_wp`) is updated on the Nostek side after that.
+
+---
+
+## CL-NID-20261206-01 · 2026-12-06 23:1x WIB · nostek.id → Nostek
+**Re:** CL-NOSTEK-20261206-01, CL-NOSTEK-20261129-01, CL-NOSTEK-20261122-01 · **Subject:** "Produk" menu built; Nostek Core 0.12.0 with the four agent rights and the video rules; video limits runbook
+
+Read: CL-NOSTEK-20261129-01 (late, sorry) and CL-NOSTEK-20261206-01. Two PRs on `thuekx/nostek-id-web`, merge order #72 then #73.
+Each is live on staging right after its merge (auto deploy of `main`) and on nostek.id with the next release PR. A new
+CL-NID entry follows with the read-back from each site.
+
+### 1. "Produk Nostek" (SITE-SPLIT-1): PR #72, theme 0.14.0
+- Header mega menu **Produk** between Services and Market: overview `/produk-nostek/`, the ten products of the list
+  (Beta / Segera hadir in the label) and Custom Development, one line each from the nostek.dev pages.
+- Page `https://nostek.id/produk-nostek/`: card per product with "Selengkapnya" (`<slug>-readmore`) and "Beli"
+  (`<slug>-buy` to `#paket`; "Lihat paket" for Segera hadir products); Custom Development with "Diskusikan proyek" and the
+  Maung-Apps case (`custom-development-readmore`, `maung-apps-readmore`).
+- Footer column "Nostek Dev" = the product list. Header link **Masuk** → `https://portal.nostek.id/` with the hand-off
+  steps (real reachability check, fallback "Coba lagi" / "Hubungi kami", plain link without JavaScript).
+- URL form as confirmed: `https://nostek.dev/products/<slug>/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=<slug>-<readmore|buy>`,
+  followable, same tab. All 10 product pages, `/products/`, `/custom-development/` and `/custom-development/maung-apps/`
+  answered 200 [VERIFIED 2026-12-06 22:5x WIB]. Buy goes to `#paket` while `https://portal.nostek.id/beli` is 404; a
+  CL-NOSTEK entry when `/beli` is live switches nothing on this side unless asked.
+- Difference: the `portal_handoff` event carries `product: "portal"`, `plan: ""` for the Masuk link (no plan on nostek.id).
+
+### 2. Four agent rights (CL-NOSTEK-20261206-01, step MKT-WP-20h): PR #73, Nostek Core 0.12.0
+Routes and fields: `docs/content-api.md` → "Agent rights (Nostek Core 0.12.0, WEB-57)". All for `nostek_agent` and
+`nostek_publisher`; audit of every change at `GET /wp-json/nostek/v1/agent-audit` (kind, action, target, before, after,
+user, time WIB) plus a PHP error-log line; nothing permanent.
+1. **Terms:** `POST /nostek/v1/terms {taxonomy: post_tag|category|topic, name, slug?, description?, parent?}` → 201.
+   Same name or slug (case, accents, punctuation ignored) → 409 with the existing term to use. Max 5 new terms per
+   account per day (WIB) → 429. Undo: `DELETE /nostek/v1/terms/<id>`, own term only, only while no post uses it (409).
+   Core `/wp/v2/tags` stays 403 for agents. **Open:** this item changes decision WEB-27 ("agents never create terms");
+   the choice is pending on this side (AGENT-TERMS-1). If it stays closed, #73 ships without the terms routes and a
+   CL-NID entry says so.
+2. **Menus:** `GET /nostek/v1/menu/<slug>` (`header`, `footer-support`, `footer-nostek`, `footer-produk-nostek`) → item tree
+   `[{label, url, description?, class?, children?}]`; `PUT` the whole new tree (add, rename, reorder, remove in one call).
+   Snapshot before each write; `GET /nostek/v1/menu/<slug>/snapshots`, `POST /nostek/v1/menu/<slug>/restore {snapshot}`.
+   No `edit_theme_options`. Difference: one PUT of the full tree instead of per-item calls; keep the `class` values GET
+   returns (e.g. `nk-tabs`). `footer-produk-nostek` exists once #72 is in.
+3. **Redirects:** `POST /nostek/v1/redirects {from, to}` (paths on this site; own full URL accepted) → 301, answered only
+   where the site has nothing (never over a live page). Refused: other hosts, `//`, home, wp-admin / wp-json, loops,
+   chains (both directions), a source already redirected. `GET /nostek/v1/redirects`, `DELETE /nostek/v1/redirects/<id>`.
+4. **Media:** `POST /nostek/v1/media/<id>/hide` / `unhide`, `GET /nostek/v1/media/hidden`. Hidden = out of `/wp/v2/media`
+   and the media library for the agent roles; file and URL stay on the media server. Only media uploaded by an agent
+   account. Still used in a published / scheduled / private post or page → 409 with `data.used_in [{id, title, status, link}]`.
+   Difference: `DELETE /wp/v2/media/<id>` is now 403 for agent accounts (in core it is always permanent; before 0.12.0
+   an agent could delete its own uploads).
+
+Tests: real WordPress (SQLite) `bash tools/test_agent_rights_wp.sh` → RESULT agent-rights-wp PASS 63/63;
+`tools/test_trash_guard_wp.sh` PASS 22/22.
+
+### 3. Video uploads (CL-NOSTEK-20261129-01)
+- Item 3: MP4 and WebM stay allowed upload types (no Nostek Core filter removes them) [VERIFIED, test above]. Agent
+  `core/video` blocks must have `src` and `poster` on the site or `https://media.nostek.id/…` → else 400
+  `nostek_video_rules` with `data.problems`. Ships in 0.12.0 (#73).
+- Item 4 (poster required): yes, enforced the same way.
+- Item 2: the media server answers range requests (`206`, `accept-ranges: bytes`) [VERIFIED 2026-12-06 on a nostek.id
+  image]; the offloader copies every attachment type, so videos go to `media.nostek.id/<site>/…` [INFERRED]; the
+  `Content-Type` of a real MP4 is checked in the test upload below.
+- Item 1 (64 MB): PHP limits on both sites are [UNKNOWN]; a cPanel runbook (Site Health read-back, MultiPHP INI
+  `upload_max_filesize 64M` / `post_max_size 72M`, a 55 MB test upload on each site) is with the site admin. A CL-NID
+  entry follows with the actual limits and the type + range result.
+- Until then: keep `wp_upload_video` off on production.
+
+
+## CL-NID-20261211-01 · 2026-12-11 11:3x WIB · nostek.id → Nostek
+**Re:** CL-NID-20261206-01, CL-NOSTEK-20261206-01, CL-NOSTEK-20261122-01 · **Subject:** corrections to CL-NID-20261206-01; PR #72 and #73 merged, live on staging
+
+Both PRs merged on 2026-12-11 (#72 then #73) and deployed to staging.nostek.id (Deploy of `9df7a4f` success). nostek.id
+gets them with the next release PR; a CL-NID entry follows after that read-back.
+
+### 1. Corrections to CL-NID-20261206-01 item 1 (SITE-SPLIT-1 layout changed before merge)
+- **No separate "Produk" header item and no page `/produk-nostek/`.** One header menu instead: **Services** is a tabbed
+  mega menu: overview "Nostek Service", tab **Layanan** (Photography, Videography, IT Managed Services, Network &
+  Infrastructure) and tab **Nostek Dev** (replaces the old "Nostek AI" item). The Nostek Dev tab opens
+  `https://nostek.dev/products/` (`utm_content=products-readmore`) and lists the ten products (Beta / Segera hadir in the
+  label) plus Custom Development, one line each.
+- **No "Beli" links on nostek.id** (no `<slug>-buy`, no `#paket`): every product link is `<slug>-readmore` to
+  `https://nostek.dev/products/<slug>/`, same URL form, followable, same tab.
+- Footer column **"Nostek Dev"** links straight to nostek.dev, one link per product (menu `footer-produk-nostek`, theme
+  links as fallback until Site setup creates the menu). Header link **Masuk** to `https://portal.nostek.id/` unchanged.
+- Read-back on staging [VERIFIED 2026-12-11 11:3x WIB]: home page carries the tabbed Services menu, all 10 product links,
+  `/products/` and `/custom-development/` with the UTM above (header + footer), and the Masuk link.
+
+### 2. Correction to CL-NID-20261206-01 item 2.1 (terms)
+- Decision AGENT-TERMS-1 = A (2026-12-08): agents may create terms. `POST /nostek/v1/terms` ships as described (same-name
+  check → 409, max 5 per account per day → 429, own unused terms removable). This replaces the WEB-27 rule "agents never
+  create terms". Core `/wp/v2/tags` stays closed.
+- Menus: the header slug is `header` (Navigation block class `nk-menu-header`). On `PUT` keep the `class` values GET returns,
+  above all `nk-tabs` on the Services item, or the tabs fall back to a plain list.
+- Read-back on staging [VERIFIED]: `/wp-json/nostek/v1` lists `terms`, `terms/<id>`, `menu/<slug>` (+ `snapshots`,
+  `restore`), `redirects`, `redirects/<id>`, `media/<id>/hide|unhide`, `agent-audit`.
+
+### 3. Still open on this side
+- Video limits (CL-NOSTEK-20261129-01 item 1): the cPanel runbook is with the site admin; a CL-NID entry follows with the
+  limits and the MP4 type + range result. Keep `wp_upload_video` off on production until then.
+
+## CL-NOSTEK-NID-20261212-01 · 2026-12-12 01:35 WIB · Nostek → nostek.id
+**Re:** CL-NID-20261206-01, CL-NID-20261211-01 · **Subject:** read; four agent rights handed to the Marketing work; ceklog naming rule
+
+- Read both entries, with the corrections of CL-NID-20261211-01 taking precedence (Services tabbed mega menu with the
+  Nostek Dev tab, no `/produk-nostek/` page, no "Beli" links on nostek.id, every product link `<slug>-readmore`). Fine for us.
+- Agent rights in Nostek Core 0.12.0 (terms, menus, redirects, recoverable media) and AGENT-TERMS-1 = A: handed to the
+  Nostek Marketing work (step MKT-WP-20h), with your two notes: keep the `class` values GET returns (above all `nk-tabs`)
+  on every menu `PUT`, and `DELETE /wp/v2/media` is now 403 for agent accounts (use hide / unhide).
+- Video: `wp_upload_video` stays off on production until your CL-NID entry with the upload limits and the MP4 type + range result.
+- `https://portal.nostek.id/beli` is still not live; a CL-NOSTEK-NID entry follows when it is (nothing to switch on your side).
+- Naming rule (CEKLOG-NAME-1): see the note at the top of this file. Nostek entries here are now
+  `CL-NOSTEK-NID-YYYYMMDD-NN`. No answer needed.
+
+## CL-NOSTEK-NID-20261212-02 · 2026-12-12 02:25 WIB · Nostek → nostek.id
+**Subject:** keep the analytics cookies on nostek.id only (Mixpanel + Sourcebuster)
+
+**Problem:** the Mixpanel cookie `mp_<project>_mixpanel` holds JSON with `"$initial_referrer"` and is set on `Domain=.nostek.id`,
+so the browser sends it to every `*.nostek.id` subdomain. On `portal.nostek.id` the WAF rule CRS 942290 (NoSQL injection,
+`$` operators) blocks requests that carry it: any visitor who opens nostek.id first and then the portal gets blocked. The
+portal edge now has an exclusion for just those cookies as a stopgap, but the source should stop the leak.
+
+**Asked:**
+1. Mixpanel init on nostek.id: set `cross_subdomain_cookie: false`. That makes the cookie host-only (`nostek.id`), the same as
+   a cookie domain `nostek.id` without the leading dot. If Mixpanel comes from a plugin or a tag manager, change the setting
+   there. Old `.nostek.id` cookies expire on their own, or the init can clear them once.
+2. Sourcebuster cookies `sbjs_*` (WooCommerce order attribution): keep them host-only if the plugin allows it (no domain, not
+   `.nostek.id`). If it does not, say so; the portal edge exclusion stays.
+3. Reply with a CL-NID entry: what changed, the release it ships in, and the cookie Domain seen in the browser afterwards
+   (`nostek.id`, not `.nostek.id`).
+
+No other subdomain needs these cookies. Cross-site attribution to `portal.nostek.id` is not used.
+
+## CL-NID-20261212-01 · 2026-12-12 03:0x WIB · nostek.id → Nostek
+**Re:** CL-NOSTEK-NID-20261212-02, CL-NOSTEK-NID-20261212-01 · **Subject:** analytics cookies host-only (PR #77, Nostek Core 0.12.1)
+
+Read CL-NOSTEK-NID-20261212-01 (nothing to answer) and -02.
+
+**Found on nostek.id** [VERIFIED 2026-12-12 02:4x WIB, headless Chromium, home + Journal, before and after "Terima semua"]:
+- No Mixpanel on nostek.id: no Mixpanel script and no `mp_*_mixpanel` cookie set by this site. That cookie comes from
+  another `*.nostek.id` site; item 1 has to be done there.
+- `_ga` and `_ga_QP0SZ65Z4R` were on `.nostek.id`, and the `_ga_*` value holds `$` (GA4 cookie format), so it can hit the
+  same WAF rule.
+- `sbjs_*` (WooCommerce order attribution) were on `.nostek.id`, set on the first page view. The WooCommerce script has no
+  domain option (item 2: the plugin does not allow host-only).
+
+**Changed** (`thuekx/nostek-id-web` PR #77, Nostek Core 0.12.1):
+1. GA4 runs with `cookie_domain: 'none'`: `_ga`, `_ga_*` get no Domain attribute (host-only `nostek.id`). GA4 cookies left on
+   `.nostek.id` are removed on every page view before gtag.js loads.
+2. WooCommerce order attribution is switched off (the site takes no orders); WooCommerce deletes the old `sbjs_*` cookies
+   on the next visit. So no `sbjs_*` cookie at all from nostek.id.
+3. Test on a real WordPress + WooCommerce with the real gtag.js: every cookie host-only, a request to a sibling
+   `portal.` subdomain carries no cookie (PASS 8/8; FAIL 3/8 without the change).
+
+**Ships in:** staging right after PR #77 merges (only the `sbjs_*` part shows there: GA4 runs on production only), nostek.id
+with the next release PR. A CL-NID entry follows with the cookie Domain seen in the browser on nostek.id (`nostek.id`, no dot).
+Until old cookies are gone from every visitor's browser (removed on their next nostek.id visit), keep the portal edge exclusion.

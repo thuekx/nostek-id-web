@@ -1795,3 +1795,92 @@ footer .nk-footer-links .wp-block-navigation-item__content:hover {
 	font-size: 1.35rem;
 	font-weight: 800;
 }
+
+/* SITE-SPLIT-1: "Masuk" link to the Nostek portal (assets/js/portal.js). */
+.nk-tools {
+	position: relative;
+}
+.nk-masuk {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	height: 2.4rem;
+	padding: 0 0.6rem;
+	border: 2px solid currentColor;
+	color: var(--wp--preset--color--ink);
+	font-family: var(--wp--preset--font-family--display, inherit);
+	font-size: 0.95rem;
+	letter-spacing: 0.04em;
+	text-decoration: none;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.nk-masuk svg {
+	width: 1rem;
+	height: 1rem;
+}
+.nk-masuk:hover,
+.nk-masuk:focus-visible {
+	background: var(--wp--preset--color--ink);
+	color: var(--wp--preset--color--cream);
+}
+.nk-masuk.is-busy {
+	opacity: 0.75;
+	cursor: progress;
+}
+:root[data-mode="dark"] .nk-masuk {
+	color: var(--wp--preset--color--cream);
+}
+:root[data-mode="dark"] .nk-masuk:hover,
+:root[data-mode="dark"] .nk-masuk:focus-visible {
+	background: var(--wp--preset--color--cream);
+	color: var(--wp--preset--color--ink);
+}
+.nk-portal-status {
+	display: none;
+}
+.nk-portal-status.is-open {
+	display: block;
+	position: absolute;
+	top: calc(100% + 0.5rem);
+	right: 0;
+	z-index: 60;
+	width: max-content;
+	max-width: 18rem;
+	padding: 0.5rem 0.75rem;
+	border: 2px solid var(--wp--preset--color--ink);
+	background: var(--nk-surface, #fff);
+	color: var(--wp--preset--color--ink);
+	font-size: 0.85rem;
+	box-shadow: 3px 3px 0 var(--wp--preset--color--ink);
+}
+.nk-portal-status button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+:root[data-mode="dark"] .nk-portal-status.is-open {
+	border-color: var(--wp--preset--color--cream);
+	color: var(--wp--preset--color--cream);
+	box-shadow: 3px 3px 0 var(--wp--preset--color--cream);
+}
+@media (max-width: 1100px) {
+	.nk-masuk {
+		padding: 0;
+		width: 2.4rem;
+		justify-content: center;
+		border: 0;
+	}
+	.nk-masuk__label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+}
