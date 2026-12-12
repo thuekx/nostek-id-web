@@ -718,3 +718,62 @@
 		order: 2;
 	}
 }
+
+/* Code block (core Code): ink box, mono text, Salin button added by motion.js. */
+.wp-block-code {
+	position: relative;
+	margin: 1.4rem 0;
+	padding: 2.6rem 1.1rem 1rem;
+	background: var(--nk-ink);
+	color: var(--nk-on-ink);
+	border: 2px solid var(--nk-ink);
+	box-shadow: 4px 4px 0 var(--nk-teal);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: 0.92rem;
+	line-height: 1.6;
+	overflow-x: auto;
+	white-space: pre;
+	tab-size: 4;
+}
+.wp-block-code code {
+	display: block;
+	background: none;
+	color: inherit;
+	padding: 0;
+	font: inherit;
+	white-space: inherit;
+}
+.wp-block-code::before {
+	content: "Perintah";
+	position: absolute;
+	top: 0.6rem;
+	left: 1.1rem;
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--nk-mus);
+}
+.nk-code__copy {
+	position: absolute;
+	top: 0.45rem;
+	right: 0.6rem;
+	padding: 0.25rem 0.8rem;
+	border: 2px solid var(--nk-on-ink);
+	background: var(--nk-teal);
+	color: var(--nk-cream);
+	font: inherit;
+	font-size: 0.78rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+.nk-code__copy:hover,
+.nk-code__copy:focus-visible {
+	background: var(--nk-mus);
+	color: #22201d;
+	outline: 2px solid var(--nk-on-ink);
+	outline-offset: 2px;
+}
+.nk-code__copy.is-done {
+	background: var(--nk-mus);
+	color: #22201d;
+}

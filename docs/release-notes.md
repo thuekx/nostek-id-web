@@ -6,6 +6,14 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+### WEB-61 code box with Salin button for tutorial commands (theme 0.14.3)
+
+- Core **Code** block now has a Nostek look (dark box, label "Perintah") and a **Salin** button that copies the commands (button added by the theme's `motion.js`; without JavaScript the box stays a readable plain box).
+- `docs/content-elements.md`: new section "Code box with Salin button" with markup to copy.
+
+After the staging deploy, then after the production deploy:
+- [ ] An article with a Code block shows the dark box and **Salin**; click it, paste elsewhere: the exact text, no "Salin" word. Check light and dark mode and a phone width.
+
 ### WEB-60 footer: Custom Development link, "Nostek Dev" title links to nostek.dev (theme 0.14.2)
 
 - Footer column "Nostek Dev": new last link **Custom Development** → `https://nostek.dev/custom-development/` (menu `footer-nostek-dev`, `add_if_missing`; theme fallback too).

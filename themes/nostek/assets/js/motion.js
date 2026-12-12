@@ -446,4 +446,28 @@
 			} );
 		} );
 	}
+
+	/* Code block: Salin (copy) button on core Code blocks, for tutorial commands.
+	 * Without clipboard support or JavaScript the block stays a plain readable box. */
+	if ( navigator.clipboard && window.isSecureContext ) {
+		each( 'pre.wp-block-code', function ( pre ) {
+			var code = pre.querySelector( 'code' ) || pre;
+			var btn = document.createElement( 'button' );
+			btn.type = 'button';
+			btn.className = 'nk-code__copy';
+			btn.textContent = 'Salin';
+			btn.addEventListener( 'click', function () {
+				navigator.clipboard.writeText( code.textContent.replace( /\n$/, '' ) ).then( function () {
+					btn.textContent = 'Tersalin \u2713';
+					btn.classList.add( 'is-done' );
+					setTimeout( function () {
+						btn.textContent = 'Salin';
+						btn.classList.remove( 'is-done' );
+					}, 2000 );
+				} );
+			} );
+			pre.classList.add( 'has-copy' );
+			pre.appendChild( btn );
+		} );
+	}
 }() );

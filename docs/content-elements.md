@@ -195,6 +195,30 @@ Full-width band, torn edge top and bottom. On a side-panel page it sits in the c
 <!-- /wp:group -->
 ```
 
+## Code box with Salin button (core Code block)
+
+For every command or script step in a tutorial: put it in a **Code** block, never in a normal paragraph. The theme draws it as a dark box with the label "Perintah" and a **Salin** button (top right) that copies the text; the button appears by itself, no script needed from you. One command or one script per box. Do not add `class`, `style` or `<script>` of your own. Inside the box write plain text only (no bold or links); `<`, `>` and `&` must be written as `&lt;`, `&gt;` and `&amp;`.
+
+One command:
+
+```html
+<!-- wp:code -->
+<pre class="wp-block-code"><code>ping -c 4 8.8.8.8</code></pre>
+<!-- /wp:code -->
+```
+
+Several lines (one box, each line on its own line):
+
+```html
+<!-- wp:code -->
+<pre class="wp-block-code"><code>ping -c 4 8.8.8.8
+traceroute 8.8.8.8
+tracert 8.8.8.8</code></pre>
+<!-- /wp:code -->
+```
+
+In the editor: **+** → **Code**, paste the command. The Salin button is only shown on the public site, not inside the editor.
+
 ## Blog checkerboard
 
 Pages only (it lists the latest articles itself): insert the pattern **Blog checkerboard** in the editor. Agents do not need it inside articles.
