@@ -6,6 +6,17 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+### WEB-59 analytics cookies stay on nostek.id (Nostek Core 0.12.1)
+
+Request CL-NOSTEK-NID-20261212-02: cookies set on `.nostek.id` reach `portal.nostek.id`, whose WAF (CRS 942290) blocks requests that carry a `$` in a cookie.
+- GA4: `gtag('config', …, { cookie_domain: 'none' })` → `_ga`, `_ga_*` are host-only (`nostek.id`). Old `.nostek.id` GA4 cookies are removed on each page view, before gtag.js loads.
+- WooCommerce order attribution off (Sourcebuster `sbjs_*` cookies, always on `.nostek.id`, set before consent; the site takes no orders). WooCommerce removes the old `sbjs_*` cookies itself.
+- No Mixpanel code on nostek.id (checked 2026-12-12: home and Journal, before and after consent); the `mp_*_mixpanel` cookie comes from another `*.nostek.id` site.
+- New check: `bash tools/test_cookie_scope_wp.sh` → RESULT cookie-scope-wp PASS 8/8 (fails 3/8 without the change).
+
+After the staging deploy, then after the production deploy:
+- [ ] Browser DevTools → Application → Cookies on the site: `_ga`, `_ga_QP0SZ65Z4R` with Domain `nostek.id` (no leading dot) after "Terima semua"; no `sbjs_*` cookies.
+
 ### WEB-56 + WEB-58 Nostek Dev in the Services menu, footer Nostek Dev links fixed, "Masuk" link to the portal (SITE-SPLIT-1, theme 0.14.1)
 
 - Header: one menu. **Services** becomes a tabbed mega menu (like Market): overview "Nostek Service", tab **Layanan** (Photography, Videography, IT Managed Services, Network & Infrastructure) and tab **Nostek Dev** (replaces the "Nostek AI" item): the ten Nostek products (Beta / Segera hadir in the label) and Custom Development, each with its one-line text from nostek.dev. The Nostek Dev tab itself opens `https://nostek.dev/products/`. Links follow the link contract of CL-NOSTEK-20261122-01: `https://nostek.dev/products/<slug>/?utm_source=nostek.id&utm_medium=referral&utm_campaign=produk-nostek&utm_content=<slug>-readmore`, followable (no `nofollow`), same tab. Canonical Indonesian form without `/id/` (CL-NOSTEK-20261206-01).

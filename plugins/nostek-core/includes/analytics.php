@@ -20,6 +20,15 @@
  * Any element with data-nostek-consent-open shows the banner again; other
  * scripts read window.nostekConsent.get() or listen for "nostek:consent".
  *
+ * Host-only cookies (WEB-59, CL-NOSTEK-NID-20261212-02): GA4 cookies are set
+ * without a Domain attribute (cookie_domain 'none'), so they stay on this
+ * host and never reach other *.nostek.id sites (their values hold "$", which
+ * the portal WAF reads as NoSQL injection). GA4 cookies set earlier on
+ * .<host> are removed on every page view. WooCommerce order attribution
+ * (Sourcebuster sbjs_* cookies, always on .<host>, set before any consent)
+ * is switched off: the site takes no orders; WooCommerce then deletes the
+ * old sbjs_* cookies itself.
+ *
  * @package NostekCore
  */
 
@@ -166,13 +175,27 @@ function nostek_core_consent_banner() {
 			}
 		});
 	}
+	// Drop GA4 cookies that older versions set on .<host> (sent to every subdomain);
+	// the host-only ones (no Domain attribute) stay.
+	function dropWide(re) {
+		var host = location.hostname.replace(/^www\./, '');
+		document.cookie.split(';').forEach(function (c) {
+			var name = c.split('=')[0].trim();
+			if (re.test(name)) {
+				[';domain=' + host, ';domain=.' + host].forEach(function (d) {
+					document.cookie = name + '=;path=/;max-age=0' + d;
+				});
+			}
+		});
+	}
+	dropWide(/^(_ga|_gid|_gat)/);
 	function apply(c) {
 		var ad = c.m ? 'granted' : 'denied';
 		gtag('consent', 'update', { analytics_storage: c.a ? 'granted' : 'denied', ad_storage: ad, ad_user_data: ad, ad_personalization: ad });
 		if (ids.ga4 && c.a && !loaded.a) {
 			loaded.a = true;
 			gtag('js', new Date());
-			gtag('config', ids.ga4);
+			gtag('config', ids.ga4, { cookie_domain: 'none' });
 			var s = document.createElement('script');
 			s.async = true;
 			s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ids.ga4);
@@ -272,3 +295,9 @@ function nostek_core_render_cookie_settings() {
 	return '<div class="nostek-cookie-settings"><p data-nostek-consent-status></p>'
 		. '<p><a class="nostek-cookie-settings__btn" href="#cookie" data-nostek-consent-open>Ubah pilihan cookie</a></p></div>';
 }
+
+/**
+ * WooCommerce order attribution off (WEB-59): its Sourcebuster cookies always
+ * go to .<host> and are set before consent; no orders are taken on this site.
+ */
+add_filter( 'wc_order_attribution_allow_tracking', '__return_false', PHP_INT_MAX );
