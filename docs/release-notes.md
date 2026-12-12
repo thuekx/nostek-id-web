@@ -6,6 +6,17 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+### WEB-60 footer: Custom Development link, "Nostek Dev" title links to nostek.dev (theme 0.14.2)
+
+- Footer column "Nostek Dev": new last link **Custom Development** → `https://nostek.dev/custom-development/` (menu `footer-nostek-dev`, `add_if_missing`; theme fallback too).
+- The column title "Nostek Dev" links to `https://nostek.dev/` (same colour as the title, underline on hover / keyboard focus).
+- `tools/setup_site.py`: a `replaces_items` menu that was replaced earlier (or edited by hand) now gets its `add_if_missing` links like any other menu (before: WARN and nothing).
+- Checks: `python3 tools/test_menu_replace.py` PASS 7/7, `bash tools/test_produk_nostek_wp.sh` PASS 35/35 (footer: 5 links + title link, every width, light and dark).
+
+After the staging deploy, then after the production deploy:
+- [ ] Actions → Site setup, dry run then apply: `PLAN add to menu 'footer-nostek-dev' …: Custom Development`, nothing else.
+- [ ] Footer: "Nostek Dev" title opens nostek.dev; Custom Development is the last link.
+
 ### WEB-59 analytics cookies stay on nostek.id (Nostek Core 0.12.1)
 
 Request CL-NOSTEK-NID-20261212-02: cookies set on `.nostek.id` reach `portal.nostek.id`, whose WAF (CRS 942290) blocks requests that carry a `$` in a cookie.

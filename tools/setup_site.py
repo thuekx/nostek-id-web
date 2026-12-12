@@ -24,7 +24,8 @@ adding a link marked "add_if_missing": true whose URL is not in the menu yet
 pages such as the Cookie Policy reach menus created earlier. A menu with
 "replaces_items" (the link URLs it was first created with) gets its links
 replaced by the spec's items only while its links are still exactly those URLs
-in that order; a menu edited since then is left alone with a WARN.
+in that order; otherwise (replaced earlier, or edited by hand) only its
+"add_if_missing" links are added, as for any existing menu.
 Standard library only.
 
 Credentials come from the environment, never from argv. The user must be an
@@ -185,17 +186,15 @@ def ensure_menus(wp, spec, apply):
                 if urls == want:
                     print(f"SKIP menu '{m['slug']}' exists (id={mid}, {found[0]['status']}), links up to date")
                     continue
-                if urls != m["replaces_items"]:
-                    print(f"WARN menu '{m['slug']}' id={mid} was edited by hand; links not replaced, "
-                          f"edit them in Appearance > Editor > Navigation: {', '.join(want)}")
+                if urls == m["replaces_items"]:
+                    changes += 1
+                    if not apply:
+                        print(f"PLAN replace links of menu '{m['slug']}' id={mid}: {', '.join(i['label'] for i in m['items'])}")
+                        continue
+                    wp.call("POST", f"navigation/{mid}", body={"content": menu_content(m["items"])})
+                    print(f"PASS replace links of menu '{m['slug']}' id={mid}: {', '.join(i['label'] for i in m['items'])}")
                     continue
-                changes += 1
-                if not apply:
-                    print(f"PLAN replace links of menu '{m['slug']}' id={mid}: {', '.join(i['label'] for i in m['items'])}")
-                    continue
-                wp.call("POST", f"navigation/{mid}", body={"content": menu_content(m["items"])})
-                print(f"PASS replace links of menu '{m['slug']}' id={mid}: {', '.join(i['label'] for i in m['items'])}")
-                continue
+                # Replaced earlier or edited by hand: only add_if_missing links are added below.
             content, added = add_missing_links(raw, m["items"])
             if not added:
                 print(f"SKIP menu '{m['slug']}' exists (id={mid}, {found[0]['status']})")

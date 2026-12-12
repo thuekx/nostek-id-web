@@ -860,6 +860,11 @@
         {
           "label": "Service Desk · Segera hadir",
           "url": "https://nostek.dev/products/service-desk/"
+        },
+        {
+          "label": "Custom Development",
+          "url": "https://nostek.dev/custom-development/",
+          "add_if_missing": true
         }
       ]
     }
