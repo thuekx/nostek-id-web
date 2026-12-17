@@ -85,6 +85,7 @@ Every opening `<div>`, `<figure>`, `<details>`, `<ul>`/`<ol>` needs its closing 
 ## Accordion and toggle (core Details + style)
 
 `is-style-accordion` = numbered rows (consecutive Details blocks are numbered 01, 02 …). `is-style-toggle` = box with a switch.
+Without a style (plain `<details class="wp-block-details">`) a Details block is a bordered card with a red arrow button (WEB-61): good for one "read more" box inside an article.
 
 ```html
 <!-- wp:details {"className":"is-style-accordion"} -->
@@ -92,6 +93,16 @@ Every opening `<div>`, `<figure>`, `<details>`, `<ul>`/`<ol>` needs its closing 
 <p>Jawaban.</p>
 <!-- /wp:paragraph --></details>
 <!-- /wp:details -->
+```
+
+## Code (core Code, no style needed)
+
+Commands and config go in a plain Code block; the theme draws the code box ("</> KODE" label, red rule, "Salin" copy button, long lines scroll sideways, WEB-61). One command per line, no `$ ` prompt (the copy button copies the text as it is). Escape `<`, `>` and `&` as `&lt;`, `&gt;`, `&amp;`.
+
+```html
+<!-- wp:code -->
+<pre class="wp-block-code"><code>rsync -avhn --delete -e ssh /srv/data/ backup@nas.local:/volume1/backup/data/</code></pre>
+<!-- /wp:code -->
 ```
 
 ## Info boxes / cards (core Group + style)

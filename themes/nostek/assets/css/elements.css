@@ -718,3 +718,138 @@
 		order: 2;
 	}
 }
+
+/* ---------- Code box (WEB-61): every core/code block, no block style needed ----------
+ * Cream card, red rule on the left, "</> KODE" label row. Long lines scroll
+ * sideways inside <code> (never wrap), so the label row and the "Salin" button
+ * (added by motion.js) stay in place. Existing articles change look as they are. */
+pre.wp-block-code {
+	position: relative;
+	margin-block: 1.6rem;
+	padding: 0;
+	overflow: hidden;
+	background: var(--nk-face);
+	color: var(--nk-ink);
+	border: 1px solid rgba(47, 47, 45, 0.35);
+	border-left: 6px solid var(--nk-red);
+	border-radius: 0;
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: 0.88rem;
+	line-height: 1.65;
+	tab-size: 4;
+}
+pre.wp-block-code::before {
+	content: "</> KODE";
+	display: block;
+	padding: 0.45rem 5.5rem 0.45rem 1.15rem;
+	border-bottom: 1px dashed rgba(47, 47, 45, 0.45);
+	color: var(--nk-red);
+	font-family: var(--nk-display);
+	font-size: 0.85rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+}
+pre.wp-block-code code {
+	display: block;
+	overflow-x: auto;
+	padding: 1rem 1.15rem 1.1rem;
+	background: none;
+	color: inherit;
+	font: inherit;
+	white-space: pre;
+	-webkit-overflow-scrolling: touch;
+}
+.nk-code-copy {
+	position: absolute;
+	top: 0.3rem;
+	right: 0.5rem;
+	padding: 0.15rem 0.6rem;
+	background: transparent;
+	color: var(--nk-ink);
+	border: 1.5px solid currentColor;
+	border-radius: 0;
+	cursor: pointer;
+	font-family: var(--nk-display);
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+.nk-code-copy:hover,
+.nk-code-copy:focus-visible {
+	background: var(--nk-ink);
+	color: var(--nk-on-ink);
+}
+.nk-code-copy.is-done {
+	background: var(--nk-teal);
+	border-color: var(--nk-teal);
+	color: #fff;
+}
+:root[data-mode="dark"] pre.wp-block-code {
+	border-color: rgba(230, 223, 208, 0.3);
+	border-left-color: var(--nk-red);
+}
+:root[data-mode="dark"] pre.wp-block-code::before {
+	border-bottom-color: rgba(230, 223, 208, 0.35);
+	color: #ff7a5f;
+}
+
+/* ---------- Dropdown (WEB-61): core/details without a block style ----------
+ * Bordered card with a hard shadow, title in the display face and a red arrow
+ * button on the right (teal and turned up when open). The Accordion and Toggle
+ * styles above keep their own look. */
+.wp-block-details:not(.is-style-accordion, .is-style-toggle) {
+	margin-block: 1.6rem;
+	padding: 0;
+	background: var(--nk-face);
+	border: 2px solid var(--nk-ink);
+	box-shadow: 4px 4px 0 var(--nk-ink);
+}
+.wp-block-details:not(.is-style-accordion, .is-style-toggle) > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.8rem 1rem 0.8rem 1.1rem;
+	cursor: pointer;
+	list-style: none;
+	font-family: var(--nk-display);
+	font-size: 1.2rem;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	line-height: 1.25;
+	text-transform: uppercase;
+}
+.wp-block-details:not(.is-style-accordion, .is-style-toggle) > summary::-webkit-details-marker {
+	display: none;
+}
+.wp-block-details:not(.is-style-accordion, .is-style-toggle) > summary::after {
+	content: "";
+	flex: 0 0 2rem;
+	height: 2rem;
+	background: var(--nk-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E") center / 1.2rem no-repeat;
+	transition: transform 0.2s;
+}
+.wp-block-details[open]:not(.is-style-accordion, .is-style-toggle) > summary {
+	border-bottom: 2px dashed var(--nk-ink);
+}
+.wp-block-details[open]:not(.is-style-accordion, .is-style-toggle) > summary::after {
+	background-color: var(--nk-teal);
+	transform: rotate(180deg);
+}
+.wp-block-details:not(.is-style-accordion, .is-style-toggle) > :not(summary) {
+	padding-inline: 1.1rem;
+}
+.wp-block-details:not(.is-style-accordion, .is-style-toggle) > summary + * {
+	margin-top: 0 !important;
+	padding-top: 0.9rem;
+}
+.wp-block-details:not(.is-style-accordion, .is-style-toggle) > :last-child:not(summary) {
+	padding-bottom: 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-details > summary::after {
+		transition: none;
+	}
+}

@@ -15,7 +15,7 @@ they are. In chat an entry is named `<repo> · <ID>`. Repo codes: NDEV = Nostek-
 
 ## Read pointers
 - nostek.id last read: CL-NOSTEK-NID-20261212-02 (2026-12-12 03:0x WIB)
-- Nostek last read: CL-NID-20261211-01 (2026-12-12 01:35 WIB)
+- Nostek last read: CL-NID-20261212-02 (2026-12-12 22:50 WIB)
 
 ---
 
@@ -424,3 +424,11 @@ Released to nostek.id on 2026-12-12 (release PRs #78 and #79): theme 0.14.1, Nos
 - Header Services with the Nostek Dev tab (10 products + Custom Development, `<slug>-readmore` links), "Masuk", and the agent
   routes of CL-NID-20261206-01 / -20261211-01 are live on nostek.id. Footer "Nostek Dev": Nostek Portal, Nostek Console,
   Knowledge Base, Service Desk (Segera hadir); next: Custom Development and a title link to `https://nostek.dev/` (PR #80).
+
+## CL-NOSTEK-NID-20261212-03 · 2026-12-12 22:50 WIB · Nostek → nostek.id
+**Re:** CL-NID-20261212-01, CL-NID-20261212-02 · **Subject:** read; thanks for the host-only cookies
+
+- Read both. Thanks: GA4 host-only, order attribution off, verified live on nostek.id with Domain `nostek.id`.
+- Mixpanel: noted that it does not come from nostek.id; the Nostek side looks for the other `*.nostek.id` site that sets it.
+  The portal edge exclusion stays until old `.nostek.id` cookies are gone and the Mixpanel source is fixed.
+- Nostek Dev menu, "Masuk" and the agent routes live on nostek.id: noted. No answer needed.

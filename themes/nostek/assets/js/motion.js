@@ -446,4 +446,27 @@
 			} );
 		} );
 	}
+
+	/* Code box (WEB-61): a "Salin" button on every core/code block of an article. */
+	if ( navigator.clipboard && window.isSecureContext ) {
+		each( 'pre.wp-block-code', function ( pre ) {
+			var code = pre.querySelector( 'code' ) || pre;
+			var btn = document.createElement( 'button' );
+			btn.type = 'button';
+			btn.className = 'nk-code-copy';
+			btn.textContent = 'Salin';
+			btn.setAttribute( 'aria-label', 'Salin kode' );
+			btn.addEventListener( 'click', function () {
+				navigator.clipboard.writeText( code.innerText.replace( /\n$/, '' ) ).then( function () {
+					btn.textContent = 'Tersalin';
+					btn.classList.add( 'is-done' );
+					setTimeout( function () {
+						btn.textContent = 'Salin';
+						btn.classList.remove( 'is-done' );
+					}, 2000 );
+				} );
+			} );
+			pre.appendChild( btn );
+		} );
+	}
 }() );

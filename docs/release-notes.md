@@ -6,6 +6,17 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+### WEB-61 code box and dropdown look in articles (theme 0.15.0)
+
+- Every core Code block (`pre.wp-block-code`) is drawn as a code box: cream card, red rule on the left, "</> KODE" label row, long lines scroll sideways instead of wrapping, and a **Salin** button that copies the code (shows "Tersalin" for 2 s; needs HTTPS + clipboard API, not added otherwise). Light and dark mode.
+- Every core Details block without a block style is a bordered card with a hard shadow, title in the display face and a red arrow button (teal and turned up when open). The Accordion and Toggle styles keep their look.
+- CSS only on the existing blocks: no article is edited, no new block; the editor shows the same look (elements.css is an editor style).
+- New check: `bash tools/test_codebox_dropdown_wp.sh` → RESULT codebox-dropdown-wp PASS 23/23 (main: FAIL, no Salin button).
+
+After the staging deploy, then after the production deploy:
+- [ ] `/backup-rsync-ssh-ke-nas-kantor-kecil/`: code boxes with "</> KODE" and Salin, the dropdown "Mengapa mirror…" as a card with a red arrow; light and dark, phone.
+- [ ] An article with Accordion rows (e.g. `/panduan-kata-sandi-kantor-kecil-pedoman-nist/`) looks as before.
+
 ### WEB-60 footer: Custom Development link, "Nostek Dev" title links to nostek.dev (theme 0.14.2)
 
 - Footer column "Nostek Dev": new last link **Custom Development** → `https://nostek.dev/custom-development/` (menu `footer-nostek-dev`, `add_if_missing`; theme fallback too).
