@@ -6,16 +6,14 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-### WEB-61 code box and dropdown look in articles (theme 0.15.0)
+### WEB-62 article grids: 12 cards per page, every row full (theme 0.15.1)
 
-- Every core Code block (`pre.wp-block-code`) is drawn as a code box: cream card, red rule on the left, "</> KODE" label row, long lines scroll sideways instead of wrapping, and a **Salin** button that copies the code (shows "Tersalin" for 2 s; needs HTTPS + clipboard API, not added otherwise). Light and dark mode.
-- Every core Details block without a block style is a bordered card with a hard shadow, title in the display face and a red arrow button (teal and turned up when open). The Accordion and Toggle styles keep their look.
-- CSS only on the existing blocks: no article is edited, no new block; the editor shows the same look (elements.css is an editor style).
-- New check: `bash tools/test_codebox_dropdown_wp.sh` → RESULT codebox-dropdown-wp PASS 23/23 (main: FAIL, no Salin button).
+- Journal, category, tag, author and search pages now show **12** articles per page (was 10 from Settings → Reading, which the grid's own `perPage` cannot override because it inherits the main query). 10 cards in the 4-column grid left the last row with 2 empty slots before "Next Page"; 12 fills every row at 4, 3, 2 and 1 columns. Only the last page can end short.
+- Shop pages (Woo product archive, product categories) keep WooCommerce's own page size. Settings → Reading is not changed; filter `nostek_cards_per_page` sets another size.
+- Check: `bash tools/test_full_grid_wp.sh` → RESULT full-grid-wp PASS 19/19 (fails 0/19 without the change).
 
 After the staging deploy, then after the production deploy:
-- [ ] `/backup-rsync-ssh-ke-nas-kantor-kecil/`: code boxes with "</> KODE" and Salin, the dropdown "Mengapa mirror…" as a card with a red arrow; light and dark, phone.
-- [ ] An article with Accordion rows (e.g. `/panduan-kata-sandi-kantor-kecil-pedoman-nist/`) looks as before.
+- [ ] A category with more than 12 articles (e.g. News): page 1 and 2 have 3 full rows of 4 cards, no empty slots.
 
 ### WEB-60 footer: Custom Development link, "Nostek Dev" title links to nostek.dev (theme 0.14.2)
 
@@ -66,6 +64,19 @@ Request CL-NOSTEK-20261206-01 (four rights) and CL-NOSTEK-20261129-01 items 3–
 After the staging deploy, then after the production deploy:
 - [ ] `GET /wp-json/nostek/v1/menu/header` as an agent = 200 with `source: "theme"` (unless the header was edited in the Site Editor: then `nk-menu-header` is missing and the answer is 404; reset the Header template part first).
 - [ ] `GET /wp-json/nostek/v1/agent-audit` = 200 `[]`.
+
+## Released 2026-12-17 (release PR #86)
+
+### WEB-61 code box and dropdown look in articles (theme 0.15.0)
+
+- Every core Code block (`pre.wp-block-code`) is drawn as a code box: cream card, red rule on the left, "</> KODE" label row, long lines scroll sideways instead of wrapping, and a **Salin** button that copies the code (shows "Tersalin" for 2 s; needs HTTPS + clipboard API, not added otherwise). Light and dark mode.
+- Every core Details block without a block style is a bordered card with a hard shadow, title in the display face and a red arrow button (teal and turned up when open). The Accordion and Toggle styles keep their look.
+- CSS only on the existing blocks: no article is edited, no new block; the editor shows the same look (elements.css is an editor style).
+- New check: `bash tools/test_codebox_dropdown_wp.sh` → RESULT codebox-dropdown-wp PASS 23/23 (main: FAIL, no Salin button).
+
+Verified 2026-12-17 after the staging and production deploys:
+- [x] `/backup-rsync-ssh-ke-nas-kantor-kecil/`: code boxes with "</> KODE" and Salin, the dropdown "Mengapa mirror…" as a card with a red arrow; light and dark, phone.
+- [x] An article with Accordion rows (e.g. `/panduan-kata-sandi-kantor-kecil-pedoman-nist/`) looks as before.
 
 ## Released 2026-12-06 (release PR #71)
 
