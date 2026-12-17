@@ -6,15 +6,6 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-### WEB-62 article grids: 12 cards per page, every row full (theme 0.15.1)
-
-- Journal, category, tag, author and search pages now show **12** articles per page (was 10 from Settings → Reading, which the grid's own `perPage` cannot override because it inherits the main query). 10 cards in the 4-column grid left the last row with 2 empty slots before "Next Page"; 12 fills every row at 4, 3, 2 and 1 columns. Only the last page can end short.
-- Shop pages (Woo product archive, product categories) keep WooCommerce's own page size. Settings → Reading is not changed; filter `nostek_cards_per_page` sets another size.
-- Check: `bash tools/test_full_grid_wp.sh` → RESULT full-grid-wp PASS 19/19 (fails 0/19 without the change).
-
-After the staging deploy, then after the production deploy:
-- [ ] A category with more than 12 articles (e.g. News): page 1 and 2 have 3 full rows of 4 cards, no empty slots.
-
 ### WEB-60 footer: Custom Development link, "Nostek Dev" title links to nostek.dev (theme 0.14.2)
 
 - Footer column "Nostek Dev": new last link **Custom Development** → `https://nostek.dev/custom-development/` (menu `footer-nostek-dev`, `add_if_missing`; theme fallback too).
@@ -64,6 +55,19 @@ Request CL-NOSTEK-20261206-01 (four rights) and CL-NOSTEK-20261129-01 items 3–
 After the staging deploy, then after the production deploy:
 - [ ] `GET /wp-json/nostek/v1/menu/header` as an agent = 200 with `source: "theme"` (unless the header was edited in the Site Editor: then `nk-menu-header` is missing and the answer is 404; reset the Header template part first).
 - [ ] `GET /wp-json/nostek/v1/agent-audit` = 200 `[]`.
+
+## Released 2026-12-17 (release PR #88)
+
+### WEB-62 article grids: 12 cards per page, every row full (theme 0.15.1)
+
+- Journal, category, tag, author and search pages now show **12** articles per page (was 10 from Settings → Reading, which the grid's own `perPage` cannot override because it inherits the main query). 10 cards in the 4-column grid left the last row with 2 empty slots before "Next Page"; 12 fills every row at 4, 3, 2 and 1 columns. Only the last page can end short.
+- Shop pages (Woo product archive, product categories) keep WooCommerce's own page size. Settings → Reading is not changed; filter `nostek_cards_per_page` sets another size.
+- Check: `bash tools/test_full_grid_wp.sh` → RESULT full-grid-wp PASS 19/19 (fails 0/19 without the change).
+
+Verified on nostek.id 2026-12-17 (theme 0.15.1): `/category/news/` and `/page/2/` 12 cards each.
+
+After the staging deploy, then after the production deploy:
+- [ ] A category with more than 12 articles (e.g. News): page 1 and 2 have 3 full rows of 4 cards, no empty slots.
 
 ## Released 2026-12-17 (release PR #86)
 
