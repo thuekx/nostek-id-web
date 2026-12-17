@@ -172,6 +172,30 @@ function nostek_register_pattern_categories() {
 }
 
 /*
+ * Article grids (home.html, archive.html, author.html, search.html,
+ * index.html) inherit the main query, so WordPress takes the page size from
+ * Settings > Reading (10 by default) and ignores the block's perPage. 10 cards
+ * in a 4-column grid leave the last row half empty. 12 fills every row at 4,
+ * 3, 2 and 1 columns. Shop pages keep WooCommerce's own page size.
+ */
+const NOSTEK_CARDS_PER_PAGE = 12;
+
+add_action( 'pre_get_posts', 'nostek_cards_per_page' );
+function nostek_cards_per_page( $query ) {
+	if ( is_admin() || ! $query->is_main_query() || $query->is_feed() ) {
+		return;
+	}
+	if ( ! ( $query->is_home() || $query->is_archive() || $query->is_search() ) ) {
+		return;
+	}
+	$shop_tax = get_object_taxonomies( 'product' );
+	if ( $query->is_post_type_archive( 'product' ) || ( $shop_tax && $query->is_tax( $shop_tax ) ) ) {
+		return;
+	}
+	$query->set( 'posts_per_page', (int) apply_filters( 'nostek_cards_per_page', NOSTEK_CARDS_PER_PAGE ) );
+}
+
+/*
  * "Baca Juga" carousel (pattern nostek/post-carousel, queryId 32): leave out
  * the article the visitor is reading.
  */
