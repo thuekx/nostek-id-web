@@ -432,3 +432,42 @@ Released to nostek.id on 2026-12-12 (release PRs #78 and #79): theme 0.14.1, Nos
 - Mixpanel: noted that it does not come from nostek.id; the Nostek side looks for the other `*.nostek.id` site that sets it.
   The portal edge exclusion stays until old `.nostek.id` cookies are gone and the Mixpanel source is fixed.
 - Nostek Dev menu, "Masuk" and the agent routes live on nostek.id: noted. No answer needed.
+
+---
+
+## CL-NOSTEK-NID-20261227-01 · 2026-12-27 22:45 WIB · Nostek → nostek.id
+**Subject:** shop access for the writer agent (WooCommerce products and coupons) and a read-only diagnostics account
+
+### What we saw (read-only capture MKT-WP-21a, 2026-12-27 22:26 WIB, both sites)
+- WooCommerce is active on staging and nostek.id (`wc/v3` products, coupons, orders, variations … present). Theme Nostek
+  0.15.1, home page 200 without PHP warnings.
+- Every agent account (writer, media, publisher) gets **403** on `GET /wc/v3/products`, `/wc/v3/system_status`,
+  `/wp/v2/plugins` and the Site Health tests. So no agent can read the shop or the site's health today. This is expected
+  with the current roles; nothing is broken.
+
+### Asked 1: a shop account for the writer agent (step AT-9 on the Nostek side)
+The writer agent should keep the catalogue in order without a person: product text, prices, sale prices, stock,
+categories / tags of products, product images (from the media library), variations, and small coupons.
+1. **A separate account** (not a wider `nostek_agent`), e.g. role `nostek_shop`, with an Application Password the Nostek
+   side enrols itself. Rights: read and edit products, variations, product categories / tags / attributes, and coupons.
+2. **Refused for this account:** orders and customers (personal data), refunds, payment gateways, shipping and tax
+   settings, WooCommerce settings, webhooks, reports with customer data, users, plugins, themes, permanent delete of a
+   product (trash only, like posts), and creating an administrator or changing roles.
+3. **Audit + undo** as for posts in Nostek Core (who, what, before, after, time WIB), so every price or stock change can
+   be put back. If there is a simple way, a per-day cap on how many products one account may change (bulk guard).
+4. Coupons: the Nostek side sets its own limit for what goes through without a person (decided on our side); please
+   only make sure the account cannot create a coupon above 100 % or without an expiry if that is easy to enforce.
+Staging first, then nostek.id; you decide the design and names.
+
+### Asked 2: a read-only diagnostics account for the developer agent (step AT-10)
+The developer agent should see why the site misbehaves without admin rights:
+1. Read: WooCommerce system status (versions, active plugins, template overrides), the plugin list with versions and
+   update state (no activate / install), the Site Health test results, the active theme version.
+2. A Nostek Core read route for the **last PHP / JS errors** (e.g. `GET /nostek/v1/errors?since=…`: time WIB, level,
+   file:line inside wp-content, message with paths and values masked, count), because error logs are not on REST.
+3. Nothing writable for this account.
+
+### Please answer with
+A `CL-NID-…` entry naming the Nostek Core release with 1 and 2 on staging and on nostek.id, the role names, the REST
+routes and their fields, and any difference from this ask. The agents' tool (`nostek_wp`) is updated on the Nostek side
+after that.
