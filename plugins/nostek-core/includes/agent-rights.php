@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const NOSTEK_CORE_TERM_TAXONOMIES  = array( 'post_tag', 'category', 'topic' );
 const NOSTEK_CORE_TERMS_PER_DAY    = 5;
-const NOSTEK_CORE_AUDIT_KEEP       = 500;
+const NOSTEK_CORE_AUDIT_KEEP       = 1000;
 const NOSTEK_CORE_SNAPSHOTS_KEEP   = 20;
 const NOSTEK_CORE_REDIRECTS_MAX    = 500;
 const NOSTEK_CORE_MENU_ITEMS_MAX   = 200;
@@ -47,6 +47,16 @@ function nostek_core_agent_route_allowed() {
 }
 
 /**
+ * True when the current user holds one of these roles.
+ *
+ * @param string[] $roles Role slugs.
+ */
+function nostek_core_user_has_role( $roles ) {
+	$user = wp_get_current_user();
+	return $user && $user->exists() && (bool) array_intersect( (array) $user->roles, $roles );
+}
+
+/**
  * Current time for people: WIB.
  */
 function nostek_core_wib_now() {
@@ -54,7 +64,7 @@ function nostek_core_wib_now() {
 }
 
 /**
- * Audit record in option nostek_agent_audit (newest last, last 500) and one
+ * Audit record in option nostek_agent_audit (newest last, last 1000) and one
  * log line. Values are short descriptions, never secrets.
  *
  * @param string $kind   term | menu | redirect | media.
@@ -67,6 +77,7 @@ function nostek_core_wib_now() {
 function nostek_core_agent_audit( $kind, $action, $target, $before, $after ) {
 	$user = wp_get_current_user();
 	$rec  = array(
+		'id'     => substr( md5( uniqid( (string) wp_rand(), true ) ), 0, 12 ),
 		'kind'   => $kind,
 		'action' => $action,
 		'target' => (string) $target,
@@ -106,7 +117,8 @@ function nostek_core_register_agent_routes() {
 		array(
 			'methods'             => 'GET',
 			'callback'            => 'nostek_core_rest_agent_audit',
-			'permission_callback' => $perm,
+			// Shop and diagnostics accounts read the same audit (WEB-63).
+			'permission_callback' => static fn() => nostek_core_agent_route_allowed() || nostek_core_user_has_role( array( 'nostek_shop', 'nostek_diag' ) ),
 		)
 	);
 	register_rest_route(

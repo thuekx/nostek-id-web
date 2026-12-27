@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Nostek Core
- * Description: Site structure for nostek.id that must survive a theme change: Topics taxonomy, breadcrumb, Topics list, table of contents, related and share blocks, page section menu, agent roles, SEO head tags, consent-gated analytics.
- * Version: 0.12.1
+ * Description: Site structure for nostek.id that must survive a theme change: Topics taxonomy, breadcrumb, Topics list, table of contents, related and share blocks, page section menu, agent roles (writer, publisher, shop, diagnostics), SEO head tags, consent-gated analytics.
+ * Version: 0.13.0
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Author: Nostek ID
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NOSTEK_CORE_VERSION', '0.12.1' );
+define( 'NOSTEK_CORE_VERSION', '0.13.0' );
 define( 'NOSTEK_CORE_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/settings.php';
@@ -37,6 +37,8 @@ require_once __DIR__ . '/includes/shop-mode.php';
 require_once __DIR__ . '/includes/product-urls.php';
 require_once __DIR__ . '/includes/trash-guard.php';
 require_once __DIR__ . '/includes/agent-rights.php';
+require_once __DIR__ . '/includes/shop-rights.php';
+require_once __DIR__ . '/includes/diagnostics.php';
 
 add_action( 'init', 'nostek_core_register_topics' );
 /**
@@ -126,7 +128,7 @@ function nostek_core_block_tag_create( $term, $taxonomy ) {
 
 add_action( 'init', 'nostek_core_register_roles' );
 /**
- * Capabilities of the two virtual-team roles. Bump NOSTEK_CORE_ROLES_VERSION
+ * Capabilities of the virtual-team roles. Bump NOSTEK_CORE_ROLES_VERSION
  * whenever a list changes: existing sites then get the new caps once.
  *
  * "Nostek Agent": writes articles and pages, uploads images, picks Topics;
@@ -168,10 +170,57 @@ function nostek_core_role_caps() {
 				'delete_others_pages',
 			),
 		),
+		// WEB-63 (CL-NOSTEK-NID-20261227-01): the writer agent's second
+		// account for the shop catalogue. Products, variations, product
+		// terms and coupons only; no orders, customers, settings or users,
+		// no permanent delete, no term delete. Routes, field rules, audit,
+		// undo and the daily cap: includes/shop-rights.php.
+		'nostek_shop'      => array(
+			__( 'Nostek Shop', 'nostek-core' ),
+			array(
+				'read',
+				// Primitive caps too: product variations do not map meta caps.
+				'read_product',
+				'edit_product',
+				'delete_product',
+				'read_private_products',
+				'edit_products',
+				'edit_others_products',
+				'edit_published_products',
+				'edit_private_products',
+				'publish_products',
+				'delete_products',
+				'delete_others_products',
+				'delete_published_products',
+				'delete_private_products',
+				'manage_product_terms',
+				'edit_product_terms',
+				'assign_product_terms',
+				'read_shop_coupon',
+				'edit_shop_coupon',
+				'delete_shop_coupon',
+				'read_private_shop_coupons',
+				'edit_shop_coupons',
+				'edit_others_shop_coupons',
+				'edit_published_shop_coupons',
+				'edit_private_shop_coupons',
+				'publish_shop_coupons',
+				'delete_shop_coupons',
+				'delete_others_shop_coupons',
+				'delete_published_shop_coupons',
+				'delete_private_shop_coupons',
+			),
+		),
+		// WEB-63: read-only diagnostics for the developer agent
+		// (includes/diagnostics.php). Nothing writable.
+		'nostek_diag'      => array(
+			__( 'Nostek Diagnostics', 'nostek-core' ),
+			array( 'read', 'nostek_diagnostics' ),
+		),
 	);
 }
 
-const NOSTEK_CORE_ROLES_VERSION = 3;
+const NOSTEK_CORE_ROLES_VERSION = 4;
 
 function nostek_core_register_roles() {
 	$stored = (int) get_option( 'nostek_core_roles_version', 0 );
