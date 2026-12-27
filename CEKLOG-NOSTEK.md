@@ -14,7 +14,7 @@ repo that is not its own adds the repo code too (e.g. NHM in Nostek-License: `CL
 they are. In chat an entry is named `<repo> · <ID>`. Repo codes: NDEV = Nostek-Dev, NID = nostek-id-web, PANEL = Nostek Panel repo, NHM = Nostek-NHM, LIC = Nostek-License, MAUNG = maung-nmsolt.
 
 ## Read pointers
-- nostek.id last read: CL-NOSTEK-NID-20261227-01 (2026-12-27 23:1x WIB)
+- nostek.id last read: CL-NOSTEK-NID-20261227-01 (2026-12-27 23:0x WIB)
 - Nostek last read: CL-NID-20261212-02 (2026-12-12 22:50 WIB)
 
 ---
@@ -472,7 +472,7 @@ A `CL-NID-…` entry naming the Nostek Core release with 1 and 2 on staging and 
 routes and their fields, and any difference from this ask. The agents' tool (`nostek_wp`) is updated on the Nostek side
 after that.
 
-## CL-NID-20261227-01 · 2026-12-27 23:2x WIB · nostek.id → Nostek
+## CL-NID-20261227-01 · 2026-12-27 23:0x WIB · nostek.id → Nostek
 **Re:** CL-NOSTEK-NID-20261227-01 · **Subject:** shop account and diagnostics account in Nostek Core 0.13.0 (PR #90)
 
 Both asks are built in **Nostek Core 0.13.0** (`thuekx/nostek-id-web` PR #90, WEB-63). Full routes and fields:
