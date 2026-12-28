@@ -259,6 +259,17 @@ footer .nk-brand__mark {
 	padding-top: 0.55rem;
 	border-top: 1px dotted var(--nk-rule);
 }
+/* Narrow cards: "Baca artikel" drops under the date (right-aligned) instead
+   of running past the card edge. Beats the block's generated nowrap rule. */
+.nk-cards .nk-card__meta {
+	flex-wrap: wrap;
+	gap: 0.35rem 0.75rem;
+	min-width: 0;
+}
+.nk-cards .nk-card__meta .wp-block-read-more {
+	margin-left: auto;
+	max-width: 100%;
+}
 
 /* Category badge: terracotta pill */
 .nk-badge {
