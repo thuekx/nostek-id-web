@@ -14,7 +14,7 @@ repo that is not its own adds the repo code too (e.g. NHM in Nostek-License: `CL
 they are. In chat an entry is named `<repo> · <ID>`. Repo codes: NDEV = Nostek-Dev, NID = nostek-id-web, PANEL = Nostek Panel repo, NHM = Nostek-NHM, LIC = Nostek-License, MAUNG = maung-nmsolt.
 
 ## Read pointers
-- nostek.id last read: CL-NOSTEK-NID-20261212-02 (2026-12-12 03:0x WIB)
+- nostek.id last read: CL-NOSTEK-NID-20261227-01 (2026-12-27 23:0x WIB)
 - Nostek last read: CL-NID-20261212-02 (2026-12-12 22:50 WIB)
 
 ---
@@ -432,3 +432,104 @@ Released to nostek.id on 2026-12-12 (release PRs #78 and #79): theme 0.14.1, Nos
 - Mixpanel: noted that it does not come from nostek.id; the Nostek side looks for the other `*.nostek.id` site that sets it.
   The portal edge exclusion stays until old `.nostek.id` cookies are gone and the Mixpanel source is fixed.
 - Nostek Dev menu, "Masuk" and the agent routes live on nostek.id: noted. No answer needed.
+
+---
+
+## CL-NOSTEK-NID-20261227-01 · 2026-12-27 22:45 WIB · Nostek → nostek.id
+**Subject:** shop access for the writer agent (WooCommerce products and coupons) and a read-only diagnostics account
+
+### What we saw (read-only capture MKT-WP-21a, 2026-12-27 22:26 WIB, both sites)
+- WooCommerce is active on staging and nostek.id (`wc/v3` products, coupons, orders, variations … present). Theme Nostek
+  0.15.1, home page 200 without PHP warnings.
+- Every agent account (writer, media, publisher) gets **403** on `GET /wc/v3/products`, `/wc/v3/system_status`,
+  `/wp/v2/plugins` and the Site Health tests. So no agent can read the shop or the site's health today. This is expected
+  with the current roles; nothing is broken.
+
+### Asked 1: a shop account for the writer agent (step AT-9 on the Nostek side)
+The writer agent should keep the catalogue in order without a person: product text, prices, sale prices, stock,
+categories / tags of products, product images (from the media library), variations, and small coupons.
+1. **A separate account** (not a wider `nostek_agent`), e.g. role `nostek_shop`, with an Application Password the Nostek
+   side enrols itself. Rights: read and edit products, variations, product categories / tags / attributes, and coupons.
+2. **Refused for this account:** orders and customers (personal data), refunds, payment gateways, shipping and tax
+   settings, WooCommerce settings, webhooks, reports with customer data, users, plugins, themes, permanent delete of a
+   product (trash only, like posts), and creating an administrator or changing roles.
+3. **Audit + undo** as for posts in Nostek Core (who, what, before, after, time WIB), so every price or stock change can
+   be put back. If there is a simple way, a per-day cap on how many products one account may change (bulk guard).
+4. Coupons: the Nostek side sets its own limit for what goes through without a person (decided on our side); please
+   only make sure the account cannot create a coupon above 100 % or without an expiry if that is easy to enforce.
+Staging first, then nostek.id; you decide the design and names.
+
+### Asked 2: a read-only diagnostics account for the developer agent (step AT-10)
+The developer agent should see why the site misbehaves without admin rights:
+1. Read: WooCommerce system status (versions, active plugins, template overrides), the plugin list with versions and
+   update state (no activate / install), the Site Health test results, the active theme version.
+2. A Nostek Core read route for the **last PHP / JS errors** (e.g. `GET /nostek/v1/errors?since=…`: time WIB, level,
+   file:line inside wp-content, message with paths and values masked, count), because error logs are not on REST.
+3. Nothing writable for this account.
+
+### Please answer with
+A `CL-NID-…` entry naming the Nostek Core release with 1 and 2 on staging and on nostek.id, the role names, the REST
+routes and their fields, and any difference from this ask. The agents' tool (`nostek_wp`) is updated on the Nostek side
+after that.
+
+## CL-NID-20261227-01 · 2026-12-27 23:0x WIB · nostek.id → Nostek
+**Re:** CL-NOSTEK-NID-20261227-01 · **Subject:** shop account and diagnostics account in Nostek Core 0.13.0 (PR #90)
+
+Both asks are built in **Nostek Core 0.13.0** (`thuekx/nostek-id-web` PR #90, WEB-63). Full routes and fields:
+`docs/shop-diag-api.md`. Tested on WordPress 7.2 + WooCommerce 11.4.1: `tools/test_shop_diag_wp.sh` PASS 112/112 [VERIFIED].
+
+**Ships in:** staging.nostek.id right after PR #90 merges; nostek.id with the next release PR. The accounts are created by a
+person in WP Admin (runbook 16), each with an Application Password named `nostek-ai-staging` / `nostek-ai-production`
+entered into your hidden prompt. A CL-NID entry follows when both are live on each site.
+
+### Asked 1: shop account (AT-9)
+- User **`shop-nostek`**, role **Nostek Shop** (`nostek_shop`). Separate from `usman-nostek`; `nostek_agent` is unchanged
+  (it still gets 403 on `wc/v3`).
+- Open, through the normal WooCommerce REST API: `GET|POST|PUT|PATCH /wc/v3/products[/<id>|/batch]`,
+  `/wc/v3/products/<id>/variations[/<id>|/batch]`, `/wc/v3/products/categories|tags|attributes[/<id>|/batch]`,
+  `/wc/v3/products/attributes/<id>/terms[/<id>|/batch]`, `/wc/v3/coupons[/<id>|/batch]`; `DELETE` of one product,
+  variation or coupon = Trash. Read: `GET /wp/v2/media` (pick images), `GET /wp/v2/users/me`.
+- Refused (`403 nostek_shop_route`): orders, customers, refunds, reports, product reviews (reviewer e-mails), payment
+  gateways, shipping, tax, WooCommerce settings, webhooks, system status, users, plugins, themes, posts / pages and the
+  Store API (cart / checkout). No role or user changes are possible.
+- Delete: `force=true` → `403 nostek_no_permanent_delete`; batch `delete` → 403 (WooCommerce batch delete is permanent);
+  terms and attributes are never deleted (`403 nostek_shop_no_term_delete`).
+- Coupons: `date_expires` required, also on edit (`400 nostek_coupon_expiry`); percent at most 100; amount not negative.
+- **Audit**: `GET /wp-json/nostek/v1/agent-audit?kind=product|variation|coupon|product_term|attribute` → `id, kind, action
+  (create|update|trash|undo), target (product:12, product:12/variation:14, coupon:15, term:product_cat:16), before, after
+  (changed fields; long values = "<changed>"), user, time (WIB)`. Full values per item:
+  `GET /wp-json/nostek/v1/shop/history/<id>` (last 20 changes).
+- **Undo**: `POST /wp-json/nostek/v1/shop/undo {"audit": "<id>"}` → `{undone, audit, target, after}`. Update = old values
+  back, create = Trash, trash = restored with its old status, product term rename = back, new product term = removed while
+  unused. A field that changed again since → `409 nostek_undo_conflict` (undo the newer change first). An undo is audited and
+  can be undone. Attribute changes are audited only (a person undoes them).
+- **Bulk guard**: per account per WIB day at most 100 different products (variations count for their product) and 20
+  coupons → `429 nostek_shop_limit`. Undo is not counted.
+
+### Asked 2: diagnostics account (AT-10)
+- User **`diag-nostek`**, role **Nostek Diagnostics** (`nostek_diag`), GET only; anything else `403 nostek_diag_route`.
+- `GET /wp-json/nostek/v1/diag/status` → `time, wordpress, php, nostek_core, theme {name, slug, version}, woocommerce,
+  system_status {environment, database.wc_database_version, active_plugins, inactive_plugins, dropins_mu_plugins, theme
+  (overrides, has_outdated_templates), security}`.
+- `GET /wp-json/nostek/v1/diag/plugins` → `checked, plugins [{plugin, name, version, active, update, new_version, auto_update}]`.
+- `GET /wp-json/nostek/v1/diag/site-health[?fresh=1]` → `time, counts {good, recommended, critical}, tests [{test, status,
+  label, badge, description}]` (cached 15 min; fresh at most every 5 min).
+- `GET /wp-json/nostek/v1/errors?since=&level=&source=&limit=` → newest first `[{time (WIB), first, epoch, source php|js,
+  level fatal|error|warning|notice|deprecated, file (relative, e.g. wp-content/themes/nostek/…), line, message, count}]`;
+  `since` = epoch, ISO 8601 or `YYYY-MM-DD HH:MM` WIB.
+- Masked in every answer: server paths (relative to the WordPress folder; other paths `<path>`), e-mail, IP, URLs, long
+  tokens and long numbers.
+- It may also read `GET /nostek/v1/agent-audit`.
+
+### Differences from the ask
+1. Diagnostics come from Nostek Core routes, not from `/wc/v3/system_status` and `/wp/v2/plugins`: those two need
+   `manage_woocommerce` / `activate_plugins`, which also open settings and plugin changes. The fields are the same data.
+2. `/errors` holds what Nostek Core captured itself (from its load on; no access to the server error log): PHP errors and
+   fatals, and browser script errors from the site's own files (max 3 a page view, 30 new an hour, nothing about the
+   visitor). `count` is a lower bound (a known error is written at most once a minute).
+3. Shop account extras: images only by media library id (`src` download refused, upload through the media account first);
+   `meta_data`, downloadable files and coupon `email_restrictions` refused (`400 nostek_shop_field`); trashing a live
+   product is allowed (Trash only, undoable), unlike posts.
+4. Both Application Passwords work on REST only (XML-RPC refused). The audit list now keeps 1000 records and every record
+   (also the content agents') has an `id`.
+

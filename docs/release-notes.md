@@ -6,14 +6,28 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
-### WEB-62 article grids: 12 cards per page, every row full (theme 0.15.1)
+### WEB-64 article cards: "Baca artikel" stays inside the card (theme 0.15.2)
 
-- Journal, category, tag, author and search pages now show **12** articles per page (was 10 from Settings → Reading, which the grid's own `perPage` cannot override because it inherits the main query). 10 cards in the 4-column grid left the last row with 2 empty slots before "Next Page"; 12 fills every row at 4, 3, 2 and 1 columns. Only the last page can end short.
-- Shop pages (Woo product archive, product categories) keep WooCommerce's own page size. Settings → Reading is not changed; filter `nostek_cards_per_page` sets another size.
-- Check: `bash tools/test_full_grid_wp.sh` → RESULT full-grid-wp PASS 19/19 (fails 0/19 without the change).
+- Card footer (date + "Baca artikel") may wrap: when the card is too narrow for both on one line, "Baca artikel →" moves under the date, right-aligned, instead of running past the card's right edge. Before: overflow on every card at window widths around 600 px and 1024–1366 px (4-column home grid on laptops).
+- Applies to every article grid that uses the card footer (home "Artikel Terbaru", Journal, categories, author, search, post carousel).
+- Check: `node tools/test_card_readmore_fit.js https://staging.nostek.id/` → RESULT card-readmore-fit PASS 10/10 (on the deployed CSS: overflow on 8 of 8 cards at 600, 1024, 1200, 1280, 1366 px).
 
 After the staging deploy, then after the production deploy:
-- [ ] A category with more than 12 articles (e.g. News): page 1 and 2 have 3 full rows of 4 cards, no empty slots.
+- [ ] Home on a laptop window (about 1200–1366 px wide): "Baca artikel →" inside every card.
+
+### WEB-63 shop account and read-only diagnostics account (Nostek Core 0.13.0)
+
+Request CL-NOSTEK-NID-20261227-01. Routes and fields: [shop-diag-api.md](shop-diag-api.md).
+- New role **Nostek Shop** (`nostek_shop`): products, variations, product categories / tags / attributes and coupons through `wc/v3`; no orders, customers, refunds, reports, reviews, settings, payment, shipping, tax, webhooks, users, plugins or themes. Trash only (no permanent delete, no term delete), images only by media library id, coupons need an expiry and stay at most 100 %. Every change audited (`/nostek/v1/agent-audit`, full values in `/nostek/v1/shop/history/<id>`) and undoable (`POST /nostek/v1/shop/undo`); at most 100 products and 20 coupons per account per day.
+- New role **Nostek Diagnostics** (`nostek_diag`), read only: `GET /nostek/v1/diag/status` (versions + WooCommerce system status with template overrides), `/diag/plugins`, `/diag/site-health`, `/errors` (last PHP and JS errors, masked, WIB).
+- Error capture: Nostek Core notes PHP errors and fatal errors in option `nostek_error_log` (last 200 different, written at most once a minute per error) and a tiny inline script reports script errors from the site's own files (`POST /wp-json/nostek/v1/errors/js`, max 3 a page view, 30 an hour, nothing about the visitor).
+- Roles v4 (`nostek_core_roles_version` = 4); audit list keeps the last 1000 records (was 500) and every record now has an `id`. Application Passwords of the two new roles work on REST only (no XML-RPC).
+- New check: `bash tools/test_shop_diag_wp.sh` → RESULT shop-diag-wp PASS 112/112; `test_agent_rights_wp.sh` 63/63, `test_trash_guard_wp.sh` 22/22 (roles version 4), `test_cookie_scope_wp.sh` 8/8 still pass.
+
+After the staging deploy, then after the production deploy:
+- [ ] Runbook 16: create `shop-nostek` (role Nostek Shop) and `diag-nostek` (role Nostek Diagnostics), each with an Application Password for the Nostek side.
+- [ ] As `shop-nostek`: `GET /wp-json/wc/v3/products` = 200, `GET /wp-json/wc/v3/orders` = 403 `nostek_shop_route`.
+- [ ] As `diag-nostek`: `GET /wp-json/nostek/v1/diag/status` = 200 with the WooCommerce version; `GET /wp-json/nostek/v1/errors` = 200.
 
 ### WEB-60 footer: Custom Development link, "Nostek Dev" title links to nostek.dev (theme 0.14.2)
 
@@ -64,6 +78,19 @@ Request CL-NOSTEK-20261206-01 (four rights) and CL-NOSTEK-20261129-01 items 3–
 After the staging deploy, then after the production deploy:
 - [ ] `GET /wp-json/nostek/v1/menu/header` as an agent = 200 with `source: "theme"` (unless the header was edited in the Site Editor: then `nk-menu-header` is missing and the answer is 404; reset the Header template part first).
 - [ ] `GET /wp-json/nostek/v1/agent-audit` = 200 `[]`.
+
+## Released 2026-12-17 (release PR #88)
+
+### WEB-62 article grids: 12 cards per page, every row full (theme 0.15.1)
+
+- Journal, category, tag, author and search pages now show **12** articles per page (was 10 from Settings → Reading, which the grid's own `perPage` cannot override because it inherits the main query). 10 cards in the 4-column grid left the last row with 2 empty slots before "Next Page"; 12 fills every row at 4, 3, 2 and 1 columns. Only the last page can end short.
+- Shop pages (Woo product archive, product categories) keep WooCommerce's own page size. Settings → Reading is not changed; filter `nostek_cards_per_page` sets another size.
+- Check: `bash tools/test_full_grid_wp.sh` → RESULT full-grid-wp PASS 19/19 (fails 0/19 without the change).
+
+Verified on nostek.id 2026-12-17 (theme 0.15.1): `/category/news/` and `/page/2/` 12 cards each.
+
+After the staging deploy, then after the production deploy:
+- [ ] A category with more than 12 articles (e.g. News): page 1 and 2 have 3 full rows of 4 cards, no empty slots.
 
 ## Released 2026-12-17 (release PR #86)
 
