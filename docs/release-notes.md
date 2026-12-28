@@ -6,6 +6,15 @@ Each entry: what changes on nostek.id, what to check after the deploy, and check
 
 ## Next production release (unreleased)
 
+### WEB-64 article cards: "Baca artikel" stays inside the card (theme 0.15.2)
+
+- Card footer (date + "Baca artikel") may wrap: when the card is too narrow for both on one line, "Baca artikel →" moves under the date, right-aligned, instead of running past the card's right edge. Before: overflow on every card at window widths around 600 px and 1024–1366 px (4-column home grid on laptops).
+- Applies to every article grid that uses the card footer (home "Artikel Terbaru", Journal, categories, author, search, post carousel).
+- Check: `node tools/test_card_readmore_fit.js https://staging.nostek.id/` → RESULT card-readmore-fit PASS 10/10 (on the deployed CSS: overflow on 8 of 8 cards at 600, 1024, 1200, 1280, 1366 px).
+
+After the staging deploy, then after the production deploy:
+- [ ] Home on a laptop window (about 1200–1366 px wide): "Baca artikel →" inside every card.
+
 ### WEB-63 shop account and read-only diagnostics account (Nostek Core 0.13.0)
 
 Request CL-NOSTEK-NID-20261227-01. Routes and fields: [shop-diag-api.md](shop-diag-api.md).
