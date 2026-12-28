@@ -50,7 +50,7 @@ PHP
 rest() { local u="$1"; shift; wp eval-file "$WORK/rest.php" "$@" --user="$u"; }
 status() { wp post get "$1" --field=post_status; }
 
-check 'roles version 3' "$(wp option get nostek_core_roles_version)" "3"
+check 'roles version 4' "$(wp option get nostek_core_roles_version)" "4"
 check 'publisher has delete_others_pages' "$(wp eval 'echo get_role("nostek_publisher")->has_cap("delete_others_pages") ? 1 : 0;')" "1"
 
 D=$(mk page draft agt2)

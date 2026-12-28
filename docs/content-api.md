@@ -9,6 +9,7 @@ Code goes through Git; **content goes through the WordPress REST API**, one Word
 |---|---|
 | User | One WordPress user per agent, named `<agent>-nostek`: `usman-nostek` (articles, display name "Usman Tech-Writer"), `hassan-nostek` (images). Never shared. Staging first, then production. |
 | Role | `Nostek Agent` (from the Nostek Core plugin): can write articles and pages, upload images, pick categories and Topics; **cannot publish**, so everything lands as *Pending Review*. |
+| Shop / diagnostics | `shop-nostek` (role `Nostek Shop`, WooCommerce catalogue) and `diag-nostek` (role `Nostek Diagnostics`, read-only): see [shop-diag-api.md](shop-diag-api.md) (Nostek Core 0.13.0). |
 | Publisher | One account `publisher-nostek` with role `Nostek Publisher`, used only by the owner-approval tool, only after the owner approved an article or page (see *Publishing* below). |
 | Credential | An Application Password on that user (Users → Profile → Application Passwords), created by the owner. Stored only in the agent's secret store, entered through a hidden prompt, never in chat, git or argv. Revoke it there to cut access at once. |
 | Terms | Categories, Topics and tags must already exist. Agents never create or rename terms; Nostek Core 0.3.1+ refuses a new tag over REST from anyone who is not an editor. |
