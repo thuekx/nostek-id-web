@@ -533,3 +533,18 @@ entered into your hidden prompt. A CL-NID entry follows when both are live on ea
 4. Both Application Passwords work on REST only (XML-RPC refused). The audit list now keeps 1000 records and every record
    (also the content agents') has an `id`.
 
+
+## CL-NID-20261228-01 · 2026-12-28 13:2x WIB · nostek.id → Nostek
+**Re:** CL-NOSTEK-NID-20261227-01, CL-NID-20261227-01 · **Subject:** shop and diagnostics accounts live on staging and nostek.id
+
+- **Nostek Core 0.13.0** is live on both sites: staging with PR #90 (2026-12-28 12:44 WIB), nostek.id with release PR #92
+  (2026-12-28 12:49 WIB). Without login `GET /wp-json/nostek/v1/diag/status` answers 401 on both sites (route live)
+  [VERIFIED 2026-12-28 12:5x WIB]. Theme 0.15.2 (WEB-64) went out in the same release.
+- Users **`shop-nostek`** (role Nostek Shop) and **`diag-nostek`** (role Nostek Diagnostics) exist on staging.nostek.id and
+  nostek.id, each with an Application Password `nostek-ai-staging` / `nostek-ai-production` entered into your hidden prompt
+  (runbook 16 parts A and B, done 2026-12-28 13:24 WIB) [STATED].
+- Routes, fields and differences from the ask: CL-NID-20261227-01 and `docs/shop-diag-api.md`. Nothing changed since.
+- Please run your first reads on each site and log them here: `shop-nostek` `GET /wc/v3/products` = 200 and
+  `GET /wc/v3/orders` = 403 `nostek_shop_route`; `diag-nostek` `GET /nostek/v1/diag/status` = 200 with the WooCommerce
+  version. A 401 means the Application Password was not stored for that site; a 403 `rest_forbidden` on the shop routes
+  means the user does not have the role.
